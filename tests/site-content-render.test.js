@@ -6,9 +6,9 @@ const vm = require("node:vm");
 const defaultsSource = fs.readFileSync("site-content.js", "utf8");
 const siteSource = fs.readFileSync("site.js", "utf8");
 
-async function render(page, savedContent) {
+async function render(page, savedContent, works = []) {
   const app = { innerHTML: "" };
-  const image = {};
+  const image = { addEventListener() {} };
   const videoPlayer = {
     addEventListener() {},
     style: { removeProperty() {}, setProperty() {} },
@@ -24,12 +24,12 @@ async function render(page, savedContent) {
     style: { removeProperty() {} },
   };
   const window = {
-    portfolioWorks: [],
+    portfolioWorks: works,
     addEventListener() {},
     worksStore: {
       configured: true,
       assetPath: (path) => `/assets/${path}`,
-      list: async () => [],
+      list: async () => works,
       getContent: async (key) => key === (page === "work" ? "exhibition" : page) ? savedContent : null,
     },
   };
@@ -40,7 +40,9 @@ async function render(page, savedContent) {
       observe() {}
     },
     console: { error() {}, warn() {} },
+    localStorage: { getItem: () => null, setItem() {} },
     document: {
+      documentElement: {},
       body: { dataset: { page } },
       querySelector: (selector) => ({
         "#app": app,
@@ -122,4 +124,31 @@ test("Work renders saved Exhibition Views captions as escaped text", async () =>
   assert.match(html, /src="\/assets\/exhibition\/custom\.webp"/);
   assert.match(html, /alt="&lt;img src=x&gt;"/);
   assert.match(html, /<figcaption>&lt;img src=x&gt;<\/figcaption>/);
+});
+
+test("Work marks only videos and renders titles for both types of artwork", async () => {
+  const html = await render("work", null, [
+    { year: 2026, title: "Video work", image: "video.webp", video: "video.mp4" },
+    { year: 2026, title: "Image work", image: "image.webp" },
+  ]);
+  const cards = [...html.matchAll(/<article class="work-card">([\s\S]*?)<\/article>/g)];
+  assert.equal(cards.length, 2);
+  assert.match(cards[0][1], /work-play-icon/);
+  assert.match(cards[0][1], /<p>Video work<\/p>/);
+  assert.doesNotMatch(cards[1][1], /work-play-icon/);
+  assert.match(cards[1][1], /<p>Image work<\/p>/);
+  assert.match(html, /class="lightbox-play" type="button" hidden/);
+});
+
+test("Contact is linked from the navigation and About; saved names use uppercase surname", async () => {
+  const html = await render("about", {
+    name: "Lim Changmin",
+    biography: ["Lim Chang Min and Lim's works."],
+  });
+  assert.match(html, /<h1>LIM Changmin<\/h1>/);
+  assert.match(html, /LIM Chang Min and LIM&#39;s works/);
+  assert.equal((html.match(/href="\/contact\/"/g) || []).length, 2);
+  const contact = await render("contact");
+  assert.match(contact, /<h1>CONTACT<\/h1>/);
+  assert.match(contact, /href="mailto:nyapril@naver\.com"/);
 });

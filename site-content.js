@@ -8,7 +8,7 @@ const soloExhibitions = [
   { year: "2022", title: "Silent Move, The Trinity Gallery, Seoul, Korea" },
   { year: "2021", title: "At the Moment, Artside Gallery, Seoul, Korea" },
   { year: "2021", title: "Listen to the Silence, SOUL Art Space, Busan, Korea" },
-  { year: "2021", title: "Lim Chang Min Solo Exhibition, GS Caltex Yeulmaru Museum, Yeosu, Korea" },
+  { year: "2021", title: "LIM Chang Min Solo Exhibition, GS Caltex Yeulmaru Museum, Yeosu, Korea" },
   { year: "2020", title: "Borrowed Landscape, AB Gallery, Portland, USA" },
   { year: "2019", title: "Into a Time Frame, SOUL Art Space, Busan, Korea" },
   { year: "2019", title: "The Aesthetics of Slowness, Expo Art Gallery, Yeosu, Korea" },
@@ -48,12 +48,12 @@ window.portfolioContentDefaults = {
     ],
   },
   about: {
-    name: "Lim Changmin",
+    name: "LIM Changmin",
     portrait: "profile.jpg",
     biography: [
-      "Lim Chang Min is a Korean media artist and Professor in the Department of Video & Animation at Keimyung University. His artistic practice explores the intersection of time, memory, landscape, and moving images through photography, video, and digital media.",
+      "LIM Chang Min is a Korean media artist and Professor in the Department of Video & Animation at Keimyung University. His artistic practice explores the intersection of time, memory, landscape, and moving images through photography, video, and digital media.",
       "He has served as a juror for the Tashkent International Biennale in Uzbekistan, an executive committee member of the Gwangju Biennale, and a judge for the Korean National Assembly Video Content Awards. He was also a Visiting Professor at Portland State University in the United States.",
-      "Lim's works have been exhibited at leading museums and institutions, including the National Museum of Modern and Contemporary Art, Korea (MMCA), Shanghai Museum of Contemporary Art (MoCA Shanghai), Seoul Museum of Art, and Daegu Art Museum. His works are included in museum and private collections and have been presented internationally in New York, Paris, Tokyo, Hong Kong, Dubai, Shanghai, London, and other cities.",
+      "LIM's works have been exhibited at leading museums and institutions, including the National Museum of Modern and Contemporary Art, Korea (MMCA), Shanghai Museum of Contemporary Art (MoCA Shanghai), Seoul Museum of Art, and Daegu Art Museum. His works are included in museum and private collections and have been presented internationally in New York, Paris, Tokyo, Hong Kong, Dubai, Shanghai, London, and other cities.",
       "In recent years, he has collaborated with major organizations and corporations, including LG, ACE Bed, POSCO, GS Caltex, and Incheon International Airport, producing a wide range of public art and media art projects.",
     ],
     headings: {

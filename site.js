@@ -6,8 +6,15 @@ let works = [...window.portfolioWorks].sort((a, b) => b.year - a.year);
 const page = document.body.dataset.page || "home";
 const app = document.querySelector("#app");
 let siteContent = window.portfolioContentDefaults;
+let language = "en";
+try {
+  language = localStorage.getItem("portfolio-language") === "ko" ? "ko" : "en";
+} catch (error) {
+  console.warn("Unable to read the selected language.", error);
+}
 const assetPath = (filename) => window.worksStore ? window.worksStore.assetPath(filename) : `/assets/${filename}`;
 const pagePath = (name) => `/${name}/`;
+const artistName = (value) => String(value).replace(/\bLim(?=\s+Chang\s*Min\b|['’]s\b)/gi, "LIM");
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 })[character]);
@@ -31,15 +38,18 @@ function instagramIcon() {
 function header() {
   const active = page === "home" ? "" : page;
   return `<header class="site-header${page === "home" ? " site-header--hero" : ""}">
-    <nav class="primary-nav" aria-label="Main navigation">
-      <a href="${pagePath("work")}"${active === "work" ? ' aria-current="page"' : ""}>Work</a>
-      <a href="${pagePath("about")}"${active === "about" ? ' aria-current="page"' : ""}>About</a>
-      <a href="${pagePath("press")}"${active === "press" ? ' aria-current="page"' : ""}>Press</a>
-    </nav>
-    <a class="site-title" href="/" aria-label="Lim Changmin home">Lim Changmin</a>
-    <a class="instagram-link" href="${instagramUrl}" target="_blank" rel="noreferrer" aria-label="Instagram">
-      ${instagramIcon()}
-    </a>
+    <div class="header-left">
+      <a class="site-title" href="/" aria-label="LIM Changmin home">LIM Changmin</a>
+      <nav class="primary-nav" aria-label="Main navigation">
+        ${["work", "about", "press", "contact"].map((item) => `<a href="${pagePath(item)}"${active === item ? ' aria-current="page"' : ""} data-label="${item.toUpperCase()}"><span>${item.toUpperCase()}</span></a>`).join("")}
+      </nav>
+    </div>
+    <div class="header-right">
+      <a class="instagram-link" href="${instagramUrl}" target="_blank" rel="noreferrer" aria-label="Instagram">${instagramIcon()}</a>
+      <div class="language-switch" role="group" aria-label="Language">
+        <button type="button" data-language="ko" lang="ko">KR</button><span aria-hidden="true">/</span><button type="button" data-language="en" lang="en">EN</button>
+      </div>
+    </div>
   </header>`;
 }
 
@@ -50,17 +60,17 @@ function footer() {
     </a>
     <div class="footer-details">
       <a href="${instagramUrl}" target="_blank" rel="noreferrer">@lim_changmin_official</a>
-      <p>대구광역시 남구 명덕로 104</p>
+      <p data-en="104 Myeongdeok-ro, Nam-gu, Daegu, Korea" data-ko="대구광역시 남구 명덕로 104"></p>
       <a href="mailto:nyapril@naver.com">nyapril@naver.com</a>
     </div>
   </footer>`;
 }
 
 function renderHome() {
-  return `<main class="hero" aria-label="Lim Changmin">
+  return `<main class="hero" aria-label="LIM Changmin">
     <video class="hero-video" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
     <div class="hero-skeleton" aria-hidden="true"></div>
-    <button class="hero-retry" type="button" hidden>배경 영상 재생</button>
+    <button class="hero-retry" type="button" hidden data-en="PLAY BACKGROUND VIDEO" data-ko="배경 영상 재생"></button>
   </main>`;
 }
 
@@ -77,10 +87,11 @@ function renderWork() {
         <div class="work-grid">${yearWorks
           .map(
             ({ title, image, video, previewScale, index }) => `<article class="work-card">
-              <button class="work-image-button${video ? " work-image-button--video" : ""}" type="button" data-work-index="${index}" aria-label="${video ? "Play video" : "View artwork"}: ${escapeHtml(title)}">
+              <button class="work-image-button${video ? " work-image-button--video" : ""}" type="button" data-work-index="${index}" data-en-label="View artwork: ${escapeHtml(title)}" data-ko-label="작품 보기: ${escapeHtml(title)}">
                 ${video
                   ? `<video class="work-video-preview" data-src="${escapeHtml(assetPath(video))}"${previewScale ? ` style="--preview-scale: ${Number(previewScale)}"` : ""} muted loop playsinline preload="none" aria-hidden="true"></video><span class="work-video-skeleton" aria-hidden="true"></span>`
                   : `<img src="${escapeHtml(assetPath(image))}" alt="${escapeHtml(title)}" loading="${index < 4 ? "eager" : "lazy"}" decoding="async" />`}
+                ${video ? '<span class="work-play-icon" aria-hidden="true">▶</span>' : ""}
               </button>
               <p>${escapeHtml(title)}</p>
             </article>`,
@@ -107,9 +118,12 @@ function renderWork() {
     </section>
     <dialog class="work-lightbox" aria-label="Artwork viewer">
       <img class="lightbox-image" alt="" />
+      <button class="lightbox-play" type="button" hidden data-en="PLAY VIDEO" data-ko="영상 재생"></button>
+      <button class="lightbox-close" type="button" data-en-label="Close artwork" data-ko-label="작품 닫기">×</button>
     </dialog>
     <dialog class="video-lightbox" aria-label="Work video">
       <video class="video-lightbox-player" controls playsinline preload="none"></video>
+      <button class="video-lightbox-close" type="button" data-en-label="Close video" data-ko-label="영상 닫기">×</button>
       <p class="video-lightbox-status" aria-live="polite"></p>
     </dialog>
   </main>`;
@@ -125,7 +139,7 @@ function exhibitionList(items) {
   return `<div class="exhibition-list">${Array.from(groups, ([year, entries]) => `
     <div class="exhibition-year">
       <h3>${escapeHtml(year)}</h3>
-      <ul>${entries.map((entry) => `<li>${escapeHtml(entry)}</li>`).join("")}</ul>
+      <ul>${entries.map((entry) => `<li>${escapeHtml(artistName(entry))}</li>`).join("")}</ul>
     </div>`).join("")}</div>`;
 }
 
@@ -137,12 +151,13 @@ function renderAbout() {
       <a href="#about">${escapeHtml(headings.navAbout)}</a>
       <a href="#exhibitions">${escapeHtml(headings.navExhibitions)}</a>
       <a href="#current">${escapeHtml(headings.navCurrent)}</a>
+      <a href="${pagePath("contact")}">CONTACT</a>
     </nav>
     <div class="about-content">
       <section id="about" class="about-intro">
-        <img class="portrait" src="${escapeHtml(assetPath(about.portrait || "profile.jpg"))}" alt="Portrait of ${escapeHtml(about.name)}" />
-        <h1>${escapeHtml(about.name)}</h1>
-        <div class="biography">${(Array.isArray(about.biography) ? about.biography : []).map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}</div>
+        <img class="portrait" src="${escapeHtml(assetPath(about.portrait || "profile.jpg"))}" alt="Portrait of ${escapeHtml(artistName(about.name))}" />
+        <h1>${escapeHtml(artistName(about.name))}</h1>
+        <div class="biography">${(Array.isArray(about.biography) ? about.biography : []).map((paragraph) => `<p>${escapeHtml(artistName(paragraph))}</p>`).join("")}</div>
       </section>
       <section id="exhibitions" class="about-section">
         <span id="history"></span>
@@ -164,6 +179,17 @@ function renderAbout() {
           </div>`).join("")}
         </div>
       </section>
+    </div>
+  </main>`;
+}
+
+function renderContact() {
+  return `<main class="contact-page page-content">
+    <h1>CONTACT</h1>
+    <div class="contact-details">
+      <p><span data-en="EMAIL" data-ko="이메일"></span><a href="mailto:nyapril@naver.com">nyapril@naver.com</a></p>
+      <p><span>INSTAGRAM</span><a href="${instagramUrl}" target="_blank" rel="noreferrer">@lim_changmin_official</a></p>
+      <p><span data-en="ADDRESS" data-ko="주소"></span><span data-en="104 Myeongdeok-ro, Nam-gu, Daegu, Korea" data-ko="대구광역시 남구 명덕로 104"></span></p>
     </div>
   </main>`;
 }
@@ -192,7 +218,21 @@ const pageContent = {
   work: renderWork,
   about: renderAbout,
   press: renderPress,
+  contact: renderContact,
 };
+
+function applyLanguage() {
+  document.documentElement.lang = language;
+  document.querySelectorAll("[data-en][data-ko]").forEach((element) => {
+    element.textContent = element.dataset[language];
+  });
+  document.querySelectorAll("[data-en-label][data-ko-label]").forEach((element) => {
+    element.setAttribute("aria-label", element.dataset[`${language}Label`]);
+  });
+  document.querySelectorAll("[data-language]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.language === language));
+  });
+}
 
 function mergeContent(defaults, saved) {
   if (Array.isArray(defaults)) return Array.isArray(saved) ? saved : defaults;
@@ -231,6 +271,18 @@ async function initializeSite() {
     }
   }
   app.innerHTML = `${header()}${loadErrors.map((error) => `<p role="alert">${escapeHtml(error)}</p>`).join("")}${(pageContent[page] || renderHome)()}${page === "home" ? "" : footer()}`;
+  applyLanguage();
+  document.querySelectorAll("[data-language]").forEach((button) => {
+    button.addEventListener("click", () => {
+      language = button.dataset.language;
+      try {
+        localStorage.setItem("portfolio-language", language);
+      } catch (error) {
+        console.warn("Unable to save the selected language.", error);
+      }
+      applyLanguage();
+    });
+  });
 
 if (page === "home") {
   // Content bounds in 480×270 frames, excluding borders baked into the videos.
@@ -312,6 +364,7 @@ if (page === "home") {
 if (page === "work") {
   const dialog = document.querySelector(".work-lightbox");
   const image = dialog.querySelector(".lightbox-image");
+  const playButton = dialog.querySelector(".lightbox-play");
   const videoDialog = document.querySelector(".video-lightbox");
   const videoPlayer = videoDialog.querySelector(".video-lightbox-player");
   const videoStatus = videoDialog.querySelector(".video-lightbox-status");
@@ -351,29 +404,32 @@ if (page === "work") {
     const work = works[activeIndex];
     image.src = assetPath(work.image);
     image.alt = work.title;
+    playButton.hidden = !work.video;
   }
 
   document.querySelectorAll("[data-work-index]").forEach((button) => {
     button.addEventListener("click", () => {
-      const work = works[Number(button.dataset.workIndex)];
-      if (work.video) {
-        videoStatus.textContent = "";
-        videoPlayer.src = assetPath(work.video);
-        videoPlayer.poster = assetPath(work.image);
-        videoDialog.showModal();
-        videoPlayer.load();
-        videoPlayer.play().catch((error) => {
-          console.error(`Unable to start video for "${work.title}".`, error);
-          videoStatus.textContent = "재생을 시작하지 못했습니다. 영상의 재생 버튼을 눌러주세요.";
-        });
-      } else {
-        showWork(Number(button.dataset.workIndex));
-        dialog.showModal();
-      }
+      showWork(Number(button.dataset.workIndex));
+      dialog.showModal();
     });
   });
 
-  dialog.addEventListener("click", () => dialog.close());
+  playButton.addEventListener("click", () => {
+    const work = works[activeIndex];
+    videoStatus.textContent = "";
+    videoPlayer.src = assetPath(work.video);
+    videoPlayer.poster = assetPath(work.image);
+    videoDialog.showModal();
+    videoPlayer.load();
+    videoPlayer.play().catch((error) => {
+      console.error(`Unable to start video for "${work.title}".`, error);
+      videoStatus.textContent = language === "ko" ? "재생을 시작하지 못했습니다. 영상의 재생 버튼을 눌러주세요." : "Unable to start playback. Please use the video controls.";
+    });
+  });
+
+  dialog.addEventListener("click", (event) => {
+    if (event.target !== playButton) dialog.close();
+  });
   dialog.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       event.preventDefault();
@@ -385,7 +441,7 @@ if (page === "work") {
   });
 
   videoDialog.addEventListener("click", (event) => {
-    if (event.target === videoDialog) videoDialog.close();
+    if (event.target === videoDialog || event.target.closest(".video-lightbox-close")) videoDialog.close();
   });
   videoPlayer.addEventListener("loadedmetadata", () => {
     if (videoPlayer.videoWidth && videoPlayer.videoHeight) {
@@ -401,7 +457,7 @@ if (page === "work") {
     videoStatus.textContent = "";
   });
   videoPlayer.addEventListener("error", () => {
-    if (videoPlayer.currentSrc) videoStatus.textContent = "영상을 불러오지 못했습니다.";
+    if (videoPlayer.currentSrc) videoStatus.textContent = language === "ko" ? "영상을 불러오지 못했습니다." : "Unable to load the video.";
   });
 }
 }
