@@ -6,7 +6,7 @@ const vm = require("node:vm");
 const defaultsSource = fs.readFileSync("site-content.js", "utf8");
 const siteSource = fs.readFileSync("site.js", "utf8");
 
-async function render(page, savedContent, works = []) {
+async function render(page, savedContent, works = [], preferredLanguage = "en") {
   const app = { innerHTML: "" };
   const image = { addEventListener() {} };
   const videoPlayer = {
@@ -40,7 +40,7 @@ async function render(page, savedContent, works = []) {
       observe() {}
     },
     console: { error() {}, warn() {} },
-    localStorage: { getItem: () => null, setItem() {} },
+    localStorage: { getItem: () => preferredLanguage, setItem() {} },
     document: {
       documentElement: {},
       body: { dataset: { page } },
@@ -151,4 +151,54 @@ test("Contact is linked from the navigation and About; saved names use uppercase
   const contact = await render("contact");
   assert.match(contact, /<h1>CONTACT<\/h1>/);
   assert.match(contact, /href="mailto:nyapril@naver\.com"/);
+});
+
+test("About defaults to Korean and respects an English preference", async () => {
+  const korean = await render("about", null, [], null);
+  const english = await render("about", null, [], "en");
+  assert.match(korean, /임창민은 대한민국의 미디어 아티스트/);
+  assert.doesNotMatch(korean, /is a Korean media artist/);
+  assert.match(english, /LIM Chang Min is a Korean media artist/);
+});
+
+test("About uses saved Korean text and does not present an unrelated default translation", async () => {
+  const translated = await render("about", { biography: ["Custom biography"], biographyKo: ["사용자 소개"] }, [], "ko");
+  assert.match(translated, /<p>사용자 소개<\/p>/);
+  const untranslated = await render("about", { biography: ["Custom biography"] }, [], "ko");
+  assert.match(untranslated, /한국어 소개가 준비되지 않아/);
+  assert.match(untranslated, /<p lang="en">Custom biography<\/p>/);
+  assert.doesNotMatch(untranslated, /임창민은 대한민국의 미디어 아티스트/);
+});
+
+test("About displays Korean exhibitions, education, and current content only in Korean mode", async () => {
+  const korean = await render("about", null, [], "ko");
+  const english = await render("about", null, [], "en");
+  assert.match(korean, /주요 개인전/);
+  assert.match(korean, /박동준을 기리며 2026/);
+  assert.match(korean, /미국 뉴욕시립대학교/);
+  assert.match(korean, /<h2>현재 활동<\/h2>/);
+  assert.match(korean, /영상애니메이션학과/);
+  assert.match(english, /Selected Solo Exhibitions/);
+  assert.match(english, /Homage to Park Dong Jun 2026/);
+  assert.match(english, /<h2>Current<\/h2>/);
+});
+
+test("Custom About sections use saved translations or show a fallback notice", async () => {
+  const html = await render("about", {
+    soloExhibitions: [{ year: 2026, title: "Custom show" }],
+    soloExhibitionsKo: [{ year: 2026, title: "맞춤 전시" }],
+    current: [{ heading: "Custom role", lines: ["Custom office"] }],
+  }, [], "ko");
+  assert.match(html, /맞춤 전시/);
+  assert.match(html, /한국어 번역이 준비되지 않아 영문으로 표시합니다/);
+  assert.match(html, /<h3>Custom role<\/h3>/);
+  assert.doesNotMatch(html.split('<h2 class="group-heading">')[0], /박동준을 기리며/);
+});
+
+test("Public pages request that browsers do not translate them", () => {
+  for (const file of ["index.html", "work/index.html", "about/index.html", "press/index.html", "contact/index.html"]) {
+    const html = fs.readFileSync(file, "utf8");
+    assert.match(html, /<html[^>]*translate="no"/);
+    assert.match(html, /<meta name="google" content="notranslate"/);
+  }
 });

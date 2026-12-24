@@ -51,10 +51,15 @@ test("About keeps fixed profile fields when saving editable page content", async
     portrait: "profile-kept.jpg",
     headings: { navAbout: "about" },
     biography: ["Biography"],
+    biographyKo: ["소개"],
     soloExhibitions: [],
+    soloExhibitionsKo: [],
     groupExhibitions: [],
+    groupExhibitionsKo: [],
     education: [],
+    educationKo: [],
     current: [],
+    currentKo: [],
   };
   const context = createAdminContext(about);
 
@@ -66,6 +71,8 @@ test("About keeps fixed profile fields when saving editable page content", async
   assert.equal(saved.name, about.name);
   assert.equal(saved.portrait, about.portrait);
   assert.equal(saved.headings.navAbout, about.headings.navAbout);
+  assert.match(html, /소개 문단 \(한글\)/);
+  assert.deepEqual(Array.from(saved.biographyKo), []);
 });
 
 test("Login hides raw invalid-credentials responses", () => {
@@ -78,4 +85,56 @@ test("Login hides raw invalid-credentials responses", () => {
 
   assert.equal(friendly, "로그인하지 못했습니다. 이메일과 비밀번호를 확인해주세요.");
   assert.equal(other, "로그인하지 못했습니다. Failed to fetch");
+});
+
+test("About saves the entered English and Korean biography paragraphs", async () => {
+  const context = createAdminContext();
+  const row = (value) => ({
+    querySelector(selector) {
+      return selector.includes('[data-setting="value"]') ? { value } : null;
+    },
+  });
+  context.testLists = {
+    biography: [row("English paragraph")],
+    biographyKo: [row("한글 문단")],
+  };
+  vm.runInContext(`
+    contentDrafts.about = {};
+    contentFields.querySelector = (selector) => ({
+      querySelectorAll: () => testLists[selector.match(/data-list="([^"]+)"/)[1]] || [],
+    });
+  `, context);
+
+  const saved = await vm.runInContext('readPageContent("about")', context);
+  assert.deepEqual(Array.from(saved.biography), ["English paragraph"]);
+  assert.deepEqual(Array.from(saved.biographyKo), ["한글 문단"]);
+});
+
+test("About saves Korean exhibition, education, and current entries", async () => {
+  const context = createAdminContext();
+  const row = (fields) => ({
+    querySelector(selector) {
+      const key = selector.match(/data-setting="([^"]+)"/)?.[1];
+      return key in fields ? { value: fields[key] } : null;
+    },
+  });
+  context.testLists = {
+    soloExhibitionsKo: [row({ year: "2026", title: "전시" })],
+    groupExhibitionsKo: [row({ year: "2025", title: "그룹전" })],
+    educationKo: [row({ value: "학력" })],
+    currentKo: [row({ heading: "교수", lines: "계명대학교\n영상애니메이션학과" })],
+  };
+  vm.runInContext(`
+    contentDrafts.about = {};
+    contentFields.querySelector = (selector) => ({
+      querySelectorAll: () => testLists[selector.match(/data-list="([^"]+)"/)[1]] || [],
+    });
+  `, context);
+
+  const saved = await vm.runInContext('readPageContent("about")', context);
+  assert.equal(saved.soloExhibitionsKo[0].title, "전시");
+  assert.equal(saved.groupExhibitionsKo[0].title, "그룹전");
+  assert.equal(saved.educationKo[0], "학력");
+  assert.equal(saved.currentKo[0].heading, "교수");
+  assert.deepEqual(Array.from(saved.currentKo[0].lines), ["계명대학교", "영상애니메이션학과"]);
 });

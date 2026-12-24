@@ -15,6 +15,21 @@ const soloExhibitions = [
 ];
 
 const groupExhibitions = soloExhibitions.map((item) => ({ ...item }));
+const soloExhibitionsKo = [
+  "박동준을 기리며 2026, 갤러리분도, 대구, 대한민국",
+  "영원한 계절, 더 트리니티 갤러리, 서울, 대한민국",
+  "어딘가에 있는 당신의 집, 포스코 더샵갤러리, 서울, 대한민국",
+  "타임 워프, 아트리움 모리, 성주, 대한민국",
+  "시간의 명상, 닷 미술관, 부산, 대한민국",
+  "시간의 틀 속으로, ARX 갤러리, 런던, 영국",
+  "고요한 움직임, 더 트리니티 갤러리, 서울, 대한민국",
+  "그 순간에, 아트사이드 갤러리, 서울, 대한민국",
+  "침묵에 귀 기울이다, 소울아트스페이스, 부산, 대한민국",
+  "임창민 개인전, GS칼텍스 예울마루 미술관, 여수, 대한민국",
+  "차용된 풍경, AB 갤러리, 포틀랜드, 미국",
+  "시간의 틀 속으로, 소울아트스페이스, 부산, 대한민국",
+  "느림의 미학, 엑스포 아트 갤러리, 여수, 대한민국",
+].map((title, index) => ({ year: soloExhibitions[index].year, title }));
 
 window.portfolioContentDefaults = {
   exhibition: {
@@ -56,6 +71,12 @@ window.portfolioContentDefaults = {
       "LIM's works have been exhibited at leading museums and institutions, including the National Museum of Modern and Contemporary Art, Korea (MMCA), Shanghai Museum of Contemporary Art (MoCA Shanghai), Seoul Museum of Art, and Daegu Art Museum. His works are included in museum and private collections and have been presented internationally in New York, Paris, Tokyo, Hong Kong, Dubai, Shanghai, London, and other cities.",
       "In recent years, he has collaborated with major organizations and corporations, including LG, ACE Bed, POSCO, GS Caltex, and Incheon International Airport, producing a wide range of public art and media art projects.",
     ],
+    biographyKo: [
+      "임창민은 대한민국의 미디어 아티스트이자 계명대학교 영상애니메이션학과 교수이다. 사진, 영상, 디지털 미디어를 통해 시간과 기억, 풍경과 움직이는 이미지가 만나는 지점을 탐구한다.",
+      "우즈베키스탄 타슈켄트 국제비엔날레 심사위원, 광주비엔날레 실행위원, 대한민국 국회 영상콘텐츠대상 심사위원을 역임했으며, 미국 포틀랜드 주립대학교에서 방문교수로 활동했다.",
+      "그의 작품은 국립현대미술관(MMCA), 상하이현대미술관(MoCA Shanghai), 서울시립미술관, 대구미술관 등 주요 미술관과 기관에서 전시되었다. 작품은 미술관과 개인 소장처에 소장되어 있으며, 뉴욕, 파리, 도쿄, 홍콩, 두바이, 상하이, 런던 등 세계 여러 도시에서 소개되었다.",
+      "최근에는 LG, 에이스침대, 포스코, GS칼텍스, 인천국제공항 등 주요 기관 및 기업과 협업하여 다양한 공공미술과 미디어아트 프로젝트를 선보였다.",
+    ],
     headings: {
       navAbout: "about",
       navExhibitions: "exhibitions",
@@ -66,11 +87,18 @@ window.portfolioContentDefaults = {
       current: "Current",
     },
     soloExhibitions,
+    soloExhibitionsKo,
     groupExhibitions,
+    groupExhibitionsKo: soloExhibitionsKo.map((item) => ({ ...item })),
     education: [
       "MFA, Media Art Production, The City University of New York, USA",
       "MA, Art in Media, New York University, USA",
       "BFA, Fine Arts, Keimyung University, Republic of Korea",
+    ],
+    educationKo: [
+      "미국 뉴욕시립대학교 미디어 아트 프로덕션 석사",
+      "미국 뉴욕대학교 아트 인 미디어 석사",
+      "대한민국 계명대학교 미술학 학사",
     ],
     current: [
       {
@@ -85,6 +113,19 @@ window.portfolioContentDefaults = {
         lines: [
           "Department of Video & Animation, College of Fine Arts (Susan Hall 103)",
           "Keimyung University 2139 Daemyeong-dong, Nam-gu, Daegu 42403, Korea",
+        ],
+      },
+    ],
+    currentKo: [
+      {
+        heading: "교수",
+        lines: ["계명대학교 미술대학", "영상애니메이션학과"],
+      },
+      {
+        heading: "연구실",
+        lines: [
+          "미술대학 영상애니메이션학과 (수잔홀 103호)",
+          "대한민국 대구광역시 남구 대명동 2139, 계명대학교 (42403)",
         ],
       },
     ],
@@ -106,6 +147,16 @@ window.portfolioContentDefaults = {
       { title: "성주 아트리움모리, 미디어 아티스트 임창민 개인전 ‘타임워프(Time-warp)’", date: "2024. 07. 03", url: "https://www.imaeil.com/page/view/2024070312030394061" },
     ],
   },
+};
+
+window.resolveKoreanAbout = (saved, key) => {
+  const defaults = window.portfolioContentDefaults.about;
+  const koreanKey = `${key}Ko`;
+  if (Array.isArray(saved?.[koreanKey])) return saved[koreanKey];
+  if (!Array.isArray(saved?.[key])) return defaults[koreanKey];
+  const normalize = (items) => JSON.stringify(items, (field, value) =>
+    field === "year" ? String(value) : typeof value === "string" ? value.toLowerCase() : value);
+  return normalize(saved[key]) === normalize(defaults[key]) ? defaults[koreanKey] : [];
 };
 
 window.sortPressItemsByDate = (items) => {

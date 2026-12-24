@@ -104,11 +104,17 @@ function renderContentForm(pageKey, content) {
   }
   if (pageKey === "about") {
     return `<h2>About</h2>
-      ${contentList("biography", "소개 문단", "text", content.biography)}
-      ${contentList("soloExhibitions", "개인전", "exhibition", content.soloExhibitions)}
-      ${contentList("groupExhibitions", "그룹전", "exhibition", content.groupExhibitions)}
-      ${contentList("education", "학력", "text", content.education)}
-      ${contentList("current", "현재 소속 / 연락처 정보", "current", content.current)}`;
+      ${contentList("biography", "소개 문단 (영문)", "text", content.biography)}
+      ${contentList("biographyKo", "소개 문단 (한글)", "text", content.biographyKo)}
+      <p>내용을 수정할 때 한글과 영문을 함께 확인해주세요. 한글 내용이 비어 있으면 방문자에게 안내 후 영문을 표시합니다.</p>
+      ${contentList("soloExhibitions", "개인전 (영문)", "exhibition", content.soloExhibitions)}
+      ${contentList("soloExhibitionsKo", "개인전 (한글)", "exhibition", content.soloExhibitionsKo)}
+      ${contentList("groupExhibitions", "그룹전 (영문)", "exhibition", content.groupExhibitions)}
+      ${contentList("groupExhibitionsKo", "그룹전 (한글)", "exhibition", content.groupExhibitionsKo)}
+      ${contentList("education", "학력 (영문)", "text", content.education)}
+      ${contentList("educationKo", "학력 (한글)", "text", content.educationKo)}
+      ${contentList("current", "현재 소속 / 연락처 정보 (영문)", "current", content.current)}
+      ${contentList("currentKo", "현재 소속 / 연락처 정보 (한글)", "current", content.currentKo)}`;
   }
   return `<h2>Press</h2>${contentList("items", "보도 및 영상 항목", "press", content.items)}`;
 }
@@ -122,7 +128,7 @@ function refreshRowNumbers(list) {
 function readContentRows(key, type) {
   const list = contentFields.querySelector(`[data-list="${key}"]`);
   return Array.from(list.querySelectorAll(".content-row"), (row) => {
-    const value = (name) => row.querySelector(`[data-field="${name}"]`)?.value.trim() || "";
+    const value = (name) => row.querySelector(`[data-setting="${name}"], [data-field="${name}"]`)?.value.trim() || "";
     if (type === "text") return value("value");
     if (type === "exhibition") {
       const year = value("year");
@@ -211,6 +217,11 @@ async function loadContentPage(pageKey, force = false) {
   try {
     const saved = await store.getContent(pageKey);
     contentDrafts[pageKey] = mergeDefaults(window.portfolioContentDefaults[pageKey], saved);
+    if (pageKey === "about") {
+      for (const key of ["biography", "soloExhibitions", "groupExhibitions", "education", "current"]) {
+        contentDrafts[pageKey][`${key}Ko`] = window.resolveKoreanAbout(saved, key);
+      }
+    }
     renderLoadedContent(pageKey, contentDrafts[pageKey]);
     message(saved ? "저장된 페이지 내용을 불러왔습니다." : "기본 페이지 내용입니다. 저장하면 공개 페이지에 반영됩니다.");
   } catch (error) {
@@ -246,10 +257,15 @@ async function readPageContent(pageKey) {
     return {
       ...existing,
       biography: readContentRows("biography", "text").filter(Boolean),
+      biographyKo: readContentRows("biographyKo", "text").filter(Boolean),
       soloExhibitions: readContentRows("soloExhibitions", "exhibition"),
+      soloExhibitionsKo: readContentRows("soloExhibitionsKo", "exhibition"),
       groupExhibitions: readContentRows("groupExhibitions", "exhibition"),
+      groupExhibitionsKo: readContentRows("groupExhibitionsKo", "exhibition"),
       education: readContentRows("education", "text").filter(Boolean),
+      educationKo: readContentRows("educationKo", "text").filter(Boolean),
       current: readContentRows("current", "current"),
+      currentKo: readContentRows("currentKo", "current"),
     };
   }
   return { items: readContentRows("items", "press") };

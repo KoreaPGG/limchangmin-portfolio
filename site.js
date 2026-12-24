@@ -6,9 +6,9 @@ let works = [...window.portfolioWorks].sort((a, b) => b.year - a.year);
 const page = document.body.dataset.page || "home";
 const app = document.querySelector("#app");
 let siteContent = window.portfolioContentDefaults;
-let language = "en";
+let language = "ko";
 try {
-  language = localStorage.getItem("portfolio-language") === "ko" ? "ko" : "en";
+  language = localStorage.getItem("portfolio-language") === "en" ? "en" : "ko";
 } catch (error) {
   console.warn("Unable to read the selected language.", error);
 }
@@ -157,30 +157,57 @@ function renderAbout() {
       <section id="about" class="about-intro">
         <img class="portrait" src="${escapeHtml(assetPath(about.portrait || "profile.jpg"))}" alt="Portrait of ${escapeHtml(artistName(about.name))}" />
         <h1>${escapeHtml(artistName(about.name))}</h1>
-        <div class="biography">${(Array.isArray(about.biography) ? about.biography : []).map((paragraph) => `<p>${escapeHtml(artistName(paragraph))}</p>`).join("")}</div>
+        <div class="biography">${renderBiography()}</div>
       </section>
       <section id="exhibitions" class="about-section">
         <span id="history"></span>
-        <h2>${escapeHtml(headings.soloExhibitions)}</h2>
-        ${exhibitionList(about.soloExhibitions)}
-        <h2 class="group-heading">${escapeHtml(headings.groupExhibitions)}</h2>
-        ${exhibitionList(about.groupExhibitions)}
-        <div class="education-block">
-          <h2>${escapeHtml(headings.education)}</h2>
-          <ul>${(Array.isArray(about.education) ? about.education : []).map((entry) => `<li>${escapeHtml(entry)}</li>`).join("")}</ul>
-        </div>
+        <div class="about-exhibitions-content">${renderAboutExhibitions()}</div>
       </section>
       <section id="current" class="about-section current-section">
-        <h2>${escapeHtml(headings.current)}</h2>
-        <div class="current-grid">${(Array.isArray(about.current) ? about.current : []).map(({ heading, lines }) => `
-          <div>
-            <h3>${escapeHtml(heading)}</h3>
-            ${(Array.isArray(lines) ? lines : []).map((line) => `<p>${escapeHtml(line)}</p>`).join("")}
-          </div>`).join("")}
-        </div>
+        <div class="about-current-content">${renderAboutCurrent()}</div>
       </section>
     </div>
   </main>`;
+}
+
+function localizedAboutItems(key, renderItems) {
+  const about = siteContent.about;
+  const english = Array.isArray(about[key]) ? about[key] : [];
+  const korean = Array.isArray(about[`${key}Ko`]) ? about[`${key}Ko`] : [];
+  const missingTranslation = language === "ko" && korean.length === 0 && english.length > 0;
+  const items = language === "ko" && korean.length ? korean : english;
+  return `${missingTranslation ? '<p>한국어 번역이 준비되지 않아 영문으로 표시합니다.</p><div lang="en">' : ""}${renderItems(items)}${missingTranslation ? "</div>" : ""}`;
+}
+
+function renderAboutExhibitions() {
+  const headings = siteContent.about.headings;
+  return `<h2>${escapeHtml(language === "ko" ? "주요 개인전" : headings.soloExhibitions)}</h2>
+    ${localizedAboutItems("soloExhibitions", exhibitionList)}
+    <h2 class="group-heading">${escapeHtml(language === "ko" ? "주요 그룹전" : headings.groupExhibitions)}</h2>
+    ${localizedAboutItems("groupExhibitions", exhibitionList)}
+    <div class="education-block">
+      <h2>${escapeHtml(language === "ko" ? "학력" : headings.education)}</h2>
+      ${localizedAboutItems("education", (items) => `<ul>${items.map((entry) => `<li>${escapeHtml(entry)}</li>`).join("")}</ul>`)}
+    </div>`;
+}
+
+function renderAboutCurrent() {
+  const heading = language === "ko" ? "현재 활동" : siteContent.about.headings.current;
+  return `<h2>${escapeHtml(heading)}</h2>
+    ${localizedAboutItems("current", (items) => `<div class="current-grid">${items.map(({ heading, lines }) => `
+      <div>
+        <h3>${escapeHtml(heading)}</h3>
+        ${(Array.isArray(lines) ? lines : []).map((line) => `<p>${escapeHtml(line)}</p>`).join("")}
+      </div>`).join("")}</div>`)}`;
+}
+
+function renderBiography() {
+  const about = siteContent.about;
+  const english = Array.isArray(about.biography) ? about.biography : [];
+  const korean = Array.isArray(about.biographyKo) ? about.biographyKo : [];
+  const missingTranslation = language === "ko" && korean.length === 0 && english.length > 0;
+  const paragraphs = language === "ko" && korean.length ? korean : english;
+  return `${missingTranslation ? '<p>한국어 소개가 준비되지 않아 영문으로 표시합니다.</p>' : ""}${paragraphs.map((paragraph) => `<p${missingTranslation ? ' lang="en"' : ""}>${escapeHtml(artistName(paragraph))}</p>`).join("")}`;
 }
 
 function renderContact() {
@@ -223,6 +250,12 @@ const pageContent = {
 
 function applyLanguage() {
   document.documentElement.lang = language;
+  const biography = document.querySelector(".biography");
+  if (biography) biography.innerHTML = renderBiography();
+  const exhibitions = document.querySelector(".about-exhibitions-content");
+  if (exhibitions) exhibitions.innerHTML = renderAboutExhibitions();
+  const current = document.querySelector(".about-current-content");
+  if (current) current.innerHTML = renderAboutCurrent();
   document.querySelectorAll("[data-en][data-ko]").forEach((element) => {
     element.textContent = element.dataset[language];
   });
@@ -264,6 +297,11 @@ async function initializeSite() {
           ...siteContent,
           [contentKey]: mergeContent(siteContent[contentKey], savedContent),
         };
+        if (contentKey === "about") {
+          for (const key of ["biography", "soloExhibitions", "groupExhibitions", "education", "current"]) {
+            siteContent.about[`${key}Ko`] = window.resolveKoreanAbout(savedContent, key);
+          }
+        }
       }
     } catch (error) {
       console.error(`Unable to load the ${contentKey} page content.`, error);
