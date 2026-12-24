@@ -65,6 +65,11 @@ window.portfolioContentDefaults = {
   about: {
     name: "LIM Changmin",
     portrait: "profile.jpg",
+    contact: {
+      email: "nyapril@naver.com",
+      addressKo: "대구광역시 남구 명덕로 104",
+      addressEn: "104 Myeongdeok-ro, Nam-gu, Daegu, Korea",
+    },
     biography: [
       "LIM Chang Min is a Korean media artist and Professor in the Department of Video & Animation at Keimyung University. His artistic practice explores the intersection of time, memory, landscape, and moving images through photography, video, and digital media.",
       "He has served as a juror for the Tashkent International Biennale in Uzbekistan, an executive committee member of the Gwangju Biennale, and a judge for the Korean National Assembly Video Content Awards. He was also a Visiting Professor at Portland State University in the United States.",
@@ -124,7 +129,7 @@ window.portfolioContentDefaults = {
       {
         heading: "연구실",
         lines: [
-          "미술대학 영상애니메이션학과 (수잔홀 103호)",
+          "미술대학 영상애니메이션학과 (수산관 103호)",
           "대한민국 대구광역시 남구 대명동 2139, 계명대학교 (42403)",
         ],
       },

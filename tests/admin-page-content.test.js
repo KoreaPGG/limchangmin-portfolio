@@ -138,3 +138,26 @@ test("About saves Korean exhibition, education, and current entries", async () =
   assert.equal(saved.currentKo[0].heading, "교수");
   assert.deepEqual(Array.from(saved.currentKo[0].lines), ["계명대학교", "영상애니메이션학과"]);
 });
+
+test("Contact saves bilingual details without discarding About content", async () => {
+  const context = createAdminContext();
+  context.testFields = {
+    contactEmail: "studio@example.test",
+    contactAddressKo: "한글 주소",
+    contactAddressEn: "English address",
+  };
+  vm.runInContext(`
+    contentDrafts.about = { biography: ["Existing biography"] };
+    contentFields.querySelector = (selector) => ({
+      value: testFields[selector.match(/data-setting="([^"]+)"/)[1]],
+    });
+  `, context);
+  const saved = await vm.runInContext('readPageContent("contact")', context);
+  assert.equal(saved.biography[0], "Existing biography");
+  assert.equal(saved.contact.email, "studio@example.test");
+  assert.equal(saved.contact.addressKo, "한글 주소");
+  assert.equal(saved.contact.addressEn, "English address");
+  assert.equal(vm.runInContext('contentStorageKey("contact")', context), "about");
+  context.testFields.contactEmail = "invalid";
+  await assert.rejects(vm.runInContext('readPageContent("contact")', context), /이메일/);
+});

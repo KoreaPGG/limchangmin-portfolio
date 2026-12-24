@@ -97,6 +97,7 @@ button {
 
 .primary-nav a:hover,
 .primary-nav a:focus-visible,
+.primary-nav a.nav-parent-active,
 .primary-nav a[aria-current="page"] {
   font-weight: 700;
 }

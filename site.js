@@ -14,6 +14,7 @@ try {
 }
 const assetPath = (filename) => window.worksStore ? window.worksStore.assetPath(filename) : `/assets/${filename}`;
 const pagePath = (name) => `/${name}/`;
+const emailPath = (email) => `mailto:${encodeURIComponent(email).replace("%40", "@")}`;
 const artistName = (value) => String(value).replace(/\bLim(?=\s+Chang\s*Min\b|['’]s\b)/gi, "LIM");
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -41,7 +42,9 @@ function header() {
     <div class="header-left">
       <a class="site-title" href="/" aria-label="LIM Changmin home">LIM Changmin</a>
       <nav class="primary-nav" aria-label="Main navigation">
-        ${["work", "about", "press", "contact"].map((item) => `<a href="${pagePath(item)}"${active === item ? ' aria-current="page"' : ""} data-label="${item.toUpperCase()}"><span>${item.toUpperCase()}</span></a>`).join("")}
+        <a href="${pagePath("work")}"${active === "work" ? ' aria-current="page"' : ""} data-label="WORK"><span>WORK</span></a>
+        <a href="${pagePath("about")}"${active === "about" ? ' aria-current="page"' : ""}${active === "press" ? ' class="nav-parent-active"' : ""} data-label="ABOUT"><span>ABOUT</span></a>
+        <a href="${pagePath("contact")}"${active === "contact" ? ' aria-current="page"' : ""} data-label="CONTACT"><span>CONTACT</span></a>
       </nav>
     </div>
     <div class="header-right">
@@ -54,14 +57,15 @@ function header() {
 }
 
 function footer() {
+  const { email, addressEn, addressKo } = siteContent.about.contact;
   return `<footer class="site-footer">
     <a class="footer-instagram" href="${instagramUrl}" target="_blank" rel="noreferrer" aria-label="Instagram">
       ${instagramIcon()}
     </a>
     <div class="footer-details">
       <a href="${instagramUrl}" target="_blank" rel="noreferrer">@lim_changmin_official</a>
-      <p data-en="104 Myeongdeok-ro, Nam-gu, Daegu, Korea" data-ko="대구광역시 남구 명덕로 104"></p>
-      <a href="mailto:nyapril@naver.com">nyapril@naver.com</a>
+      <p data-en="${escapeHtml(addressEn)}" data-ko="${escapeHtml(addressKo)}"></p>
+      <a href="${escapeHtml(emailPath(email))}">${escapeHtml(email)}</a>
     </div>
   </footer>`;
 }
@@ -149,8 +153,7 @@ function renderAbout() {
   return `<main class="about-layout page-content">
     <nav class="about-index" aria-label="About sections">
       <a href="#about">${escapeHtml(headings.navAbout)}</a>
-      <a href="#exhibitions">${escapeHtml(headings.navExhibitions)}</a>
-      <a href="#current">${escapeHtml(headings.navCurrent)}</a>
+      <a href="#press">PRESS</a>
       <a href="${pagePath("contact")}">CONTACT</a>
     </nav>
     <div class="about-content">
@@ -165,6 +168,10 @@ function renderAbout() {
       </section>
       <section id="current" class="about-section current-section">
         <div class="about-current-content">${renderAboutCurrent()}</div>
+      </section>
+      <section id="press" class="about-section" aria-labelledby="about-press-heading">
+        <h2 id="about-press-heading">PRESS</h2>
+        ${renderPressList()}
       </section>
     </div>
   </main>`;
@@ -211,17 +218,18 @@ function renderBiography() {
 }
 
 function renderContact() {
+  const { email, addressEn, addressKo } = siteContent.about.contact;
   return `<main class="contact-page page-content">
     <h1>CONTACT</h1>
     <div class="contact-details">
-      <p><span data-en="EMAIL" data-ko="이메일"></span><a href="mailto:nyapril@naver.com">nyapril@naver.com</a></p>
+      <p><span data-en="EMAIL" data-ko="이메일"></span><a href="${escapeHtml(emailPath(email))}">${escapeHtml(email)}</a></p>
       <p><span>INSTAGRAM</span><a href="${instagramUrl}" target="_blank" rel="noreferrer">@lim_changmin_official</a></p>
-      <p><span data-en="ADDRESS" data-ko="주소"></span><span data-en="104 Myeongdeok-ro, Nam-gu, Daegu, Korea" data-ko="대구광역시 남구 명덕로 104"></span></p>
+      <p><span data-en="ADDRESS" data-ko="주소"></span><span data-en="${escapeHtml(addressEn)}" data-ko="${escapeHtml(addressKo)}"></span></p>
     </div>
   </main>`;
 }
 
-function renderPress() {
+function renderPressList() {
   const items = window.sortPressItemsByDate(siteContent.press.items)
     .map(({ title, date, url }) => {
       const safeUrl = safeExternalUrl(url);
@@ -235,9 +243,11 @@ function renderPress() {
         ${parts ? `<time datetime="${isoDate}">${displayDate}</time>` : `<time>${displayDate}</time>`}
       </li>`;
     }).join("");
-  return `<main class="press-page page-content">
-    <ul class="press-list">${items}</ul>
-  </main>`;
+  return `<ul class="press-list">${items}</ul>`;
+}
+
+function renderPress() {
+  return `<main class="press-page page-content">${renderPressList()}</main>`;
 }
 
 const pageContent = {
@@ -278,7 +288,7 @@ function mergeContent(defaults, saved) {
 
 async function initializeSite() {
   const loadErrors = [];
-  if (window.worksStore?.configured && ["work", "about", "press"].includes(page)) {
+  if (window.worksStore?.configured && ["work", "about", "press", "contact"].includes(page)) {
     if (page === "work") {
       try {
         works = await window.worksStore.list();
@@ -289,24 +299,26 @@ async function initializeSite() {
       }
     }
 
-    const contentKey = page === "work" ? "exhibition" : page;
-    try {
-      const savedContent = await window.worksStore.getContent(contentKey);
-      if (savedContent) {
-        siteContent = {
-          ...siteContent,
-          [contentKey]: mergeContent(siteContent[contentKey], savedContent),
-        };
-        if (contentKey === "about") {
-          for (const key of ["biography", "soloExhibitions", "groupExhibitions", "education", "current"]) {
-            siteContent.about[`${key}Ko`] = window.resolveKoreanAbout(savedContent, key);
+    const contentKeys = page === "work" ? ["exhibition", "about"] : ["about", "press"].includes(page) ? ["press", "about"] : ["about"];
+    await Promise.all(contentKeys.map(async (contentKey) => {
+      try {
+        const savedContent = await window.worksStore.getContent(contentKey);
+        if (savedContent) {
+          siteContent = {
+            ...siteContent,
+            [contentKey]: mergeContent(siteContent[contentKey], savedContent),
+          };
+          if (contentKey === "about") {
+            for (const key of ["biography", "soloExhibitions", "groupExhibitions", "education", "current"]) {
+              siteContent.about[`${key}Ko`] = window.resolveKoreanAbout(savedContent, key);
+            }
           }
         }
+      } catch (error) {
+        console.error(`Unable to load the ${contentKey} page content.`, error);
+        loadErrors.push("페이지 내용을 불러오지 못했습니다. 기본 내용을 표시합니다.");
       }
-    } catch (error) {
-      console.error(`Unable to load the ${contentKey} page content.`, error);
-      loadErrors.push("페이지 내용을 불러오지 못했습니다. 기본 내용을 표시합니다.");
-    }
+    }));
   }
   app.innerHTML = `${header()}${loadErrors.map((error) => `<p role="alert">${escapeHtml(error)}</p>`).join("")}${(pageContent[page] || renderHome)()}${page === "home" ? "" : footer()}`;
   applyLanguage();

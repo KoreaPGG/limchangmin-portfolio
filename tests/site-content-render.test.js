@@ -6,7 +6,7 @@ const vm = require("node:vm");
 const defaultsSource = fs.readFileSync("site-content.js", "utf8");
 const siteSource = fs.readFileSync("site.js", "utf8");
 
-async function render(page, savedContent, works = [], preferredLanguage = "en") {
+async function render(page, savedContent, works = [], preferredLanguage = "en", aboutContent = null, pressContent = null) {
   const app = { innerHTML: "" };
   const image = { addEventListener() {} };
   const videoPlayer = {
@@ -30,7 +30,11 @@ async function render(page, savedContent, works = [], preferredLanguage = "en") 
       configured: true,
       assetPath: (path) => `/assets/${path}`,
       list: async () => works,
-      getContent: async (key) => key === (page === "work" ? "exhibition" : page) ? savedContent : null,
+      getContent: async (key) => {
+        if (key === "about" && page !== "about" && page !== "contact") return aboutContent;
+        if (key === "press" && page === "about") return pressContent;
+        return key === (page === "work" ? "exhibition" : page === "contact" ? "about" : page) ? savedContent : null;
+      },
     },
   };
   const context = vm.createContext({
@@ -153,6 +157,40 @@ test("Contact is linked from the navigation and About; saved names use uppercase
   assert.match(contact, /href="mailto:nyapril@naver\.com"/);
 });
 
+test("About shows the saved Press list below Current and links to it from the index", async () => {
+  const saved = { items: [
+    { title: "Older", date: "2020-01-02", url: "javascript:alert(1)" },
+    { title: "Newer & news", date: "2026-03-04", url: "https://example.com/news" },
+  ] };
+  const html = await render("about", null, [], "en", null, saved);
+  const standalone = await render("press", saved);
+  assert.match(html, /class="about-index"[\s\S]*href="#press">PRESS<\/a>/);
+  assert.doesNotMatch(html, /href="#(?:exhibitions|current)"/);
+  assert.match(html, /<section id="exhibitions"/);
+  assert.match(html, /<section id="current"/);
+  assert.doesNotMatch(html, /nav-submenu|href="\/press\/"/);
+  assert.ok(html.indexOf('id="current"') < html.indexOf('id="press"'));
+  const list = html.match(/<ul class="press-list">[\s\S]*?<\/ul>/)?.[0];
+  assert.ok(list);
+  assert.equal(list, standalone.match(/<ul class="press-list">[\s\S]*?<\/ul>/)?.[0]);
+  assert.ok(list.indexOf("Newer &amp; news") < list.indexOf("Older"));
+  assert.doesNotMatch(list, /javascript:/);
+});
+
+test("Contact renders saved bilingual addresses and email from About content", async () => {
+  const html = await render("contact", {
+    contact: { email: "studio@example.test", addressKo: "서울 & 대구", addressEn: "Seoul & Daegu" },
+  });
+  assert.match(html, /href="mailto:studio@example\.test"/);
+  assert.match(html, /data-en="Seoul &amp; Daegu" data-ko="서울 &amp; 대구"/);
+  assert.equal((html.match(/studio@example\.test/g) || []).length, 4);
+  const press = await render("press", null, [], "en", {
+    contact: { email: "studio@example.test", addressKo: "서울 주소", addressEn: "Seoul address" },
+  });
+  assert.match(press, /href="mailto:studio@example\.test"/);
+  assert.match(press, /data-en="Seoul address" data-ko="서울 주소"/);
+});
+
 test("About defaults to Korean and respects an English preference", async () => {
   const korean = await render("about", null, [], null);
   const english = await render("about", null, [], "en");
@@ -178,6 +216,8 @@ test("About displays Korean exhibitions, education, and current content only in 
   assert.match(korean, /미국 뉴욕시립대학교/);
   assert.match(korean, /<h2>현재 활동<\/h2>/);
   assert.match(korean, /영상애니메이션학과/);
+  assert.match(korean, /수산관 103호/);
+  assert.doesNotMatch(korean, /수잔홀/);
   assert.match(english, /Selected Solo Exhibitions/);
   assert.match(english, /Homage to Park Dong Jun 2026/);
   assert.match(english, /<h2>Current<\/h2>/);

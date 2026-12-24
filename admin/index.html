@@ -8,11 +8,11 @@
     <link rel="canonical" href="https://limchangmin.com/admin/" />
     <title>사이트 콘텐츠 관리</title>
     <link rel="stylesheet" href="/admin.css?v=7" />
-    <script src="/site-content.js?v=4" defer></script>
+    <script src="/site-content.js?v=5" defer></script>
     <script src="/works-data.js" defer></script>
     <script src="/supabase-config.js" defer></script>
     <script src="/works-store.js?v=2" defer></script>
-    <script src="/admin.js?v=7" defer></script>
+    <script src="/admin.js?v=8" defer></script>
   </head>
   <body class="admin-page">
     <main class="admin-shell">
@@ -66,6 +66,7 @@
             </aside>
             <form id="work-form" class="editor-card">
               <h3 class="form-title">작업물 정보</h3>
+              <p id="media-type" class="field-hint" aria-live="polite"></p>
               <div class="form-grid">
                 <label>제목 <input name="title" maxlength="300" required /></label>
                 <label>연도 <input name="year" type="number" min="1" max="9999" required /></label>
@@ -74,6 +75,7 @@
               <p id="image-info" class="field-hint"></p>
               <label>동영상 <input name="video" type="file" accept="video/*" /></label>
               <p id="video-info" class="field-hint"></p>
+              <p class="field-hint">동영상이 등록된 작품에는 WORK에 재생 아이콘이 자동으로 표시됩니다.</p>
               <label class="checkbox-label"><input name="removeVideo" type="checkbox" /> 기존 동영상 제거</label>
               <div class="form-actions">
                 <button class="button-primary" type="submit">변경사항 저장</button>
@@ -86,13 +88,14 @@
         <section id="content-panel" class="management-panel" hidden>
           <div class="panel-heading">
             <h2>페이지 콘텐츠</h2>
-            <p>About, Press, Exhibition Views의 내용을 수정합니다.</p>
+            <p>About, Contact, Press, Exhibition Views의 내용을 수정합니다.</p>
           </div>
           <div class="content-controls">
             <label for="content-page">편집할 페이지
               <select id="content-page">
                 <option value="exhibition">Exhibition Views</option>
                 <option value="about">About</option>
+                <option value="contact">Contact</option>
                 <option value="press">Press</option>
               </select>
             </label>

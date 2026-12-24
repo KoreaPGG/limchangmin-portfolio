@@ -116,6 +116,13 @@ function renderContentForm(pageKey, content) {
       ${contentList("current", "현재 소속 / 연락처 정보 (영문)", "current", content.current)}
       ${contentList("currentKo", "현재 소속 / 연락처 정보 (한글)", "current", content.currentKo)}`;
   }
+  if (pageKey === "contact") {
+    return `<h2>Contact</h2>
+      ${settingField("이메일", "contactEmail", content.contact.email, "email")}
+      ${textAreaField("주소 (한글)", "contactAddressKo", content.contact.addressKo)}
+      ${textAreaField("주소 (영문)", "contactAddressEn", content.contact.addressEn)}
+      <p>Instagram 링크는 기존 설정을 그대로 사용합니다.</p>`;
+  }
   return `<h2>Press</h2>${contentList("items", "보도 및 영상 항목", "press", content.items)}`;
 }
 
@@ -163,7 +170,7 @@ function readContentRows(key, type) {
 
 function refreshSelection(selected = "") {
   select.replaceChildren(new Option("새 작업물", ""));
-  works.forEach((work) => select.add(new Option(`${work.year} — ${work.title}`, work.id)));
+  works.forEach((work) => select.add(new Option(`[${work.video ? "영상" : "이미지"}] ${work.year} — ${work.title}`, work.id)));
   select.value = selected;
   showSelection();
 }
@@ -177,6 +184,13 @@ function showSelection() {
   deleteWork.hidden = !work;
   document.querySelector("#image-info").textContent = work ? "이미지를 변경하지 않으려면 비워두세요." : "이미지는 필수입니다.";
   document.querySelector("#video-info").textContent = work && work.video ? "기존 동영상이 있습니다. 변경하지 않으려면 비워두세요." : "동영상은 선택 사항입니다.";
+  updateMediaType();
+}
+
+function updateMediaType() {
+  const work = works.find((item) => item.id === select.value);
+  const hasVideo = Boolean(form.elements.video.files[0] || (work?.video && !form.elements.removeVideo.checked));
+  document.querySelector("#media-type").textContent = `작품 유형: ${hasVideo ? "영상" : "이미지"}`;
 }
 
 function setBusy(busy) {
@@ -203,26 +217,29 @@ function renderLoadedContent(pageKey, content) {
   setContentDirty(false);
 }
 
+const contentStorageKey = (pageKey) => pageKey === "contact" ? "about" : pageKey;
+
 async function loadContentPage(pageKey, force = false) {
+  const storageKey = contentStorageKey(pageKey);
   const submit = contentForm.querySelector('[type="submit"]');
   submit.disabled = true;
   contentPage.disabled = true;
   contentFields.replaceChildren();
-  if (contentDrafts[pageKey] && !force) {
-    renderLoadedContent(pageKey, contentDrafts[pageKey]);
+  if (contentDrafts[storageKey] && !force) {
+    renderLoadedContent(pageKey, contentDrafts[storageKey]);
     contentPage.disabled = false;
     return;
   }
   message("페이지 내용을 불러오는 중입니다...");
   try {
-    const saved = await store.getContent(pageKey);
-    contentDrafts[pageKey] = mergeDefaults(window.portfolioContentDefaults[pageKey], saved);
-    if (pageKey === "about") {
+    const saved = await store.getContent(storageKey);
+    contentDrafts[storageKey] = mergeDefaults(window.portfolioContentDefaults[storageKey], saved);
+    if (storageKey === "about") {
       for (const key of ["biography", "soloExhibitions", "groupExhibitions", "education", "current"]) {
-        contentDrafts[pageKey][`${key}Ko`] = window.resolveKoreanAbout(saved, key);
+        contentDrafts[storageKey][`${key}Ko`] = window.resolveKoreanAbout(saved, key);
       }
     }
-    renderLoadedContent(pageKey, contentDrafts[pageKey]);
+    renderLoadedContent(pageKey, contentDrafts[storageKey]);
     message(saved ? "저장된 페이지 내용을 불러왔습니다." : "기본 페이지 내용입니다. 저장하면 공개 페이지에 반영됩니다.");
   } catch (error) {
     console.error(`Unable to load ${pageKey} content for editing.`, error);
@@ -267,6 +284,17 @@ async function readPageContent(pageKey) {
       current: readContentRows("current", "current"),
       currentKo: readContentRows("currentKo", "current"),
     };
+  }
+  if (pageKey === "contact") {
+    const existing = contentDrafts.about;
+    if (!existing) throw new Error("Contact 페이지 내용을 먼저 불러와주세요.");
+    const email = settingValue("contactEmail");
+    const addressKo = settingValue("contactAddressKo");
+    const addressEn = settingValue("contactAddressEn");
+    if (!/^[^\s@]+@[^\s@]+$/.test(email) || !addressKo || !addressEn) {
+      throw new Error("이메일과 한글·영문 주소를 확인해주세요.");
+    }
+    return { ...existing, contact: { email, addressKo, addressEn } };
   }
   return { items: readContentRows("items", "press") };
 }
@@ -329,6 +357,9 @@ login.addEventListener("submit", async (event) => {
 });
 
 select.addEventListener("change", showSelection);
+form.addEventListener("change", (event) => {
+  if (event.target.name === "video" || event.target.name === "removeVideo") updateMediaType();
+});
 
 editorTabs.addEventListener("click", async (event) => {
   const button = event.target.closest("[data-panel]");
@@ -336,7 +367,7 @@ editorTabs.addEventListener("click", async (event) => {
   const panelId = button.dataset.panel;
   if (panelId === "work-panel" && contentDirty) {
     if (!window.confirm("저장하지 않은 페이지 변경사항을 버리시겠습니까?")) return;
-    delete contentDrafts[currentContentPage];
+    delete contentDrafts[contentStorageKey(currentContentPage)];
     setContentDirty(false);
   }
   workPanel.hidden = panelId !== "work-panel";
@@ -353,7 +384,7 @@ contentPage.addEventListener("change", async () => {
       contentPage.value = currentContentPage;
       return;
     }
-    delete contentDrafts[currentContentPage];
+    delete contentDrafts[contentStorageKey(currentContentPage)];
   }
   currentContentPage = contentPage.value;
   setContentDirty(false);
@@ -396,8 +427,8 @@ contentForm.addEventListener("submit", async (event) => {
   try {
     const pageKey = contentPage.value;
     const content = await readPageContent(pageKey);
-    await store.saveContent(pageKey, content, token);
-    contentDrafts[pageKey] = content;
+    await store.saveContent(contentStorageKey(pageKey), content, token);
+    contentDrafts[contentStorageKey(pageKey)] = content;
     renderLoadedContent(pageKey, content);
     message("저장했습니다. 공개 페이지에 반영됩니다.");
   } catch (error) {
