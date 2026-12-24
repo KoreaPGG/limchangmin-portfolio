@@ -121,8 +121,10 @@ function renderWork() {
       <div class="exhibition-grid">${exhibitionGallery}</div>
     </section>
     <dialog class="work-lightbox" aria-label="Artwork viewer">
-      <img class="lightbox-image" alt="" />
-      <button class="lightbox-play" type="button" hidden data-en="PLAY VIDEO" data-ko="영상 재생"></button>
+      <div class="lightbox-image-container">
+        <img class="lightbox-image" alt="" />
+        <button class="lightbox-play" type="button" hidden data-en-label="Play video" data-ko-label="영상 재생">▶</button>
+      </div>
       <button class="lightbox-close" type="button" data-en-label="Close artwork" data-ko-label="작품 닫기">×</button>
     </dialog>
     <dialog class="video-lightbox" aria-label="Work video">
@@ -230,7 +232,11 @@ function renderContact() {
 
 function renderPressList() {
   const items = window.sortPressItemsByDate(siteContent.press.items)
-    .map(({ title, date, url }) => {
+    .map((item) => {
+      const { title, date, url } = item;
+      const englishTitle = window.pressEnglishTitle(item);
+      const titleAttributes = `data-en="${escapeHtml(englishTitle || title)}" data-ko="${escapeHtml(title)}"${englishTitle ? "" : ' lang="ko"'}`;
+      const displayTitle = escapeHtml(language === "en" && englishTitle ? englishTitle : title);
       const safeUrl = safeExternalUrl(url);
       const parts = /^\s*(\d{4})\D+(\d{1,2})\D+(\d{1,2})\s*$/.exec(String(date ?? ""));
       const isoDate = parts ? `${parts[1]}-${parts[2].padStart(2, "0")}-${parts[3].padStart(2, "0")}` : "";
@@ -238,7 +244,7 @@ function renderPressList() {
         ? `${parts[1]}. ${parts[2].padStart(2, "0")}. ${parts[3].padStart(2, "0")}`
         : escapeHtml(date);
       return `<li class="press-item">
-        ${safeUrl ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noreferrer">${escapeHtml(title)}</a>` : escapeHtml(title)}
+        ${safeUrl ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noreferrer" ${titleAttributes}>${displayTitle}</a>` : `<span ${titleAttributes}>${displayTitle}</span>`}
         ${parts ? `<time datetime="${isoDate}">${displayDate}</time>` : `<time>${displayDate}</time>`}
       </li>`;
     }).join("");

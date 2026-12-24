@@ -161,3 +161,23 @@ test("Contact saves bilingual details without discarding About content", async (
   context.testFields.contactEmail = "invalid";
   await assert.rejects(vm.runInContext('readPageContent("contact")', context), /이메일/);
 });
+
+test("Press editor displays and saves bilingual titles", async () => {
+  const context = createAdminContext();
+  context.window.pressEnglishTitle = (item) => item.titleEn || "Existing translation";
+  context.testItem = { title: "원문", date: "2026-01-01", url: "https://example.com/" };
+  const html = vm.runInContext('contentRow("press", testItem)', context);
+  assert.match(html, /제목 \(영문\)/);
+  assert.match(html, /Existing translation/);
+  context.testFields = { title: "원문", titleEn: "English title", date: "2026-01-01", url: "https://example.com/" };
+  vm.runInContext(`
+    contentFields.querySelector = () => ({
+      querySelectorAll: () => [{
+        querySelector: (selector) => ({ value: testFields[selector.match(/data-setting="([^"]+)"/)[1]] }),
+      }],
+    });
+  `, context);
+  const saved = await vm.runInContext('readPageContent("press")', context);
+  assert.equal(saved.items[0].title, "원문");
+  assert.equal(saved.items[0].titleEn, "English title");
+});

@@ -75,7 +75,7 @@ function contentRow(type, item = "", number = 1) {
   } else if (type === "current") {
     fields = `${settingField("항목 제목", "heading", item.heading)}${textAreaField("내용 (한 줄에 하나씩)", "lines", (item.lines || []).join("\n"))}`;
   } else if (type === "press") {
-    fields = `${textAreaField("제목", "title", item.title)}${settingField("날짜", "date", item.date)}${settingField("링크 (https://)", "url", item.url, "url")}`;
+    fields = `${textAreaField("제목 (한글 / 원문)", "title", item.title)}${textAreaField("제목 (영문)", "titleEn", window.pressEnglishTitle(item))}${settingField("날짜", "date", item.date)}${settingField("링크 (https://)", "url", item.url, "url")}`;
   } else {
     const imageUrl = item.image ? store.assetPath(item.image) : "";
     fields = `<input type="hidden" data-field="image" value="${escapeHtml(item.image)}" />
@@ -123,7 +123,7 @@ function renderContentForm(pageKey, content) {
       ${textAreaField("주소 (영문)", "contactAddressEn", content.contact.addressEn)}
       <p>Instagram 링크는 기존 설정을 그대로 사용합니다.</p>`;
   }
-  return `<h2>Press</h2>${contentList("items", "보도 및 영상 항목", "press", content.items)}`;
+  return `<h2>Press</h2><p>영문 제목이 비어 있으면 영문 화면에도 원문을 표시합니다.</p>${contentList("items", "보도 및 영상 항목", "press", content.items)}`;
 }
 
 function refreshRowNumbers(list) {
@@ -162,7 +162,7 @@ function readContentRows(key, type) {
       if (!title || !date || !["http:", "https:"].includes(parsedUrl.protocol)) {
         throw new Error("Press 제목, 날짜, http 또는 https 링크를 입력해주세요.");
       }
-      return { title, date, url: parsedUrl.href };
+      return { title, titleEn: value("titleEn"), date, url: parsedUrl.href };
     }
     return { image: value("image"), caption: value("caption"), file: row.querySelector('[data-file="image"]').files[0] };
   });
@@ -408,7 +408,7 @@ contentFields.addEventListener("click", (event) => {
       text: "",
       exhibition: { year: "", title: "" },
       current: { heading: "", lines: [] },
-      press: { title: "", date: "", url: "" },
+      press: { title: "", titleEn: "", date: "", url: "" },
       photo: { image: "", caption: "" },
     };
     list.insertAdjacentHTML("afterbegin", contentRow(type, blankItems[type], 1));

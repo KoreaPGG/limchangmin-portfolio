@@ -119,6 +119,25 @@ test("Press normalizes date display while keeping the flat list", async () => {
   assert.match(html, /<time datetime="2026-05-08">2026\. 05\. 08<\/time>/);
 });
 
+test("Press translates existing and custom titles while retaining untranslated originals", async () => {
+  const window = {};
+  vm.runInContext(defaultsSource, vm.createContext({ window }));
+  const original = window.portfolioContentDefaults.press.items[1];
+  const saved = { items: [
+    { title: original.title, date: original.date, url: original.url },
+    { title: "새 기사", titleEn: 'New & "news"', date: "2025-01-01", url: "https://example.com" },
+    { title: "번역 없는 기사", date: "2024-01-01", url: "https://example.com" },
+  ] };
+  const english = await render("about", null, [], "en", null, saved);
+  const korean = await render("about", null, [], "ko", null, saved);
+  assert.match(english, /Beyond the Window, Time Spent in the Landscape/);
+  assert.match(english, />New &amp; &quot;news&quot;<\/a>/);
+  assert.match(english, /lang="ko">번역 없는 기사<\/a>/);
+  assert.match(korean, />새 기사<\/a>/);
+  assert.match(korean, /data-en="New &amp; &quot;news&quot;" data-ko="새 기사"/);
+  assert.ok(window.portfolioContentDefaults.press.items.every((item) => item.titleEn));
+});
+
 test("Work renders saved Exhibition Views captions as escaped text", async () => {
   const html = await render("work", {
     title: "Exhibition Views",
@@ -141,7 +160,7 @@ test("Work marks only videos and renders titles for both types of artwork", asyn
   assert.match(cards[0][1], /<p>Video work<\/p>/);
   assert.doesNotMatch(cards[1][1], /work-play-icon/);
   assert.match(cards[1][1], /<p>Image work<\/p>/);
-  assert.match(html, /class="lightbox-play" type="button" hidden/);
+  assert.match(html, /class="lightbox-play" type="button" hidden data-en-label="Play video" data-ko-label="영상 재생">▶<\/button>/);
 });
 
 test("Contact remains in the main navigation while About keeps saved names uppercase", async () => {

@@ -137,21 +137,26 @@ window.portfolioContentDefaults = {
   },
   press: {
     items: [
-      { title: "아리랑TV - [Arts Avenue 2018] Ep.11 - Into a Time Frame", date: "2018. 03. 15", url: "https://youtu.be/mOYiATm2N_w?si=JEVk35p14BNXYN2n" },
-      { title: "[문화요] 창 너머, 풍경에 머무는 시간 ❘ 갤러리분도 ‘임창민 전’", date: "2026. 05. 08", url: "https://youtu.be/68AjGw-rsyA?si=X0Kb0ggDg1wiKaG_" },
-      { title: "[MBN이 만난 작가] 사진과 영상을 결합하는 임창민 [MBN-i]", date: "2021. 06. 11", url: "https://youtu.be/zq3z4SwZV1Y?si=zOLWzAtwN-2lDjFU" },
-      { title: "더샵갤러리 STAY # 스페셜 아트 도슨트 강희", date: "2024. 03. 02", url: "https://youtu.be/0YSwA-OT2WA?si=g2UKSfvOtSi0cQyR" },
-      { title: "TBC문화로 채움 - 미디어아트 작가 임창민", date: "2022. 12. 15", url: "https://www.youtube.com/watch?v=XeaYo-8HW-o" },
-      { title: "임창민의 사진과 영상의 결합 / 월간 「사진예술」 (11월호)", date: "2021. 11. 24", url: "https://youtu.be/TrUgYU4q1F4?si=eJntszECJBEOCj45" },
-      { title: "[전시 따라잡기] 임창민 개인전…갤러리분도 22일까지", date: "2026.05.05", url: "https://www.idaegu.co.kr/news/articleView.html?idxno=547047" },
-      { title: "사진과 동영상으로 빚어낸 정중동의 미학…homage to 박동준 2026_임창민 展", date: "2026. 04. 27", url: "https://www.yeongnam.com/web/view.php?key=20260427029379416" },
-      { title: "고요 속 흐름을 담다···미디어아티스트 임창민 ‘Homage to 박동준’展, 대구 갤러리분도서 개막", date: "2026. 04. 15", url: "https://www.kbmaeil.com/article/20260415500542" },
-      { title: "\"멈춰 있는 듯 흐르는 자연의 시간\"…임창민 '이터널 시즌즈'展", date: "2025. 07. 14", url: "https://www.news1.kr/life-culture/performance-exhibition/5844622" },
-      { title: "세계 곳곳의 풍경, 한 화면에 엮인 영원한 계절의 사유, 미디어 아티스트 임창민 개인전《Eternal Seasons : INTO A TIME FRAME》展", date: "2025. 07. 12", url: "https://www.ikoreanspirit.com/news/articleView.html?idxno=80743" },
-      { title: "아트리움 모리, 미디어 아티스트 임창민 작가 개인전 'Time-warp' 개최", date: "2024. 07. 07", url: "https://www.yeongnam.com/web/view.php?key=20240703010000419" },
-      { title: "성주 아트리움모리, 미디어 아티스트 임창민 개인전 ‘타임워프(Time-warp)’", date: "2024. 07. 03", url: "https://www.imaeil.com/page/view/2024070312030394061" },
+      { title: "아리랑TV - [Arts Avenue 2018] Ep.11 - Into a Time Frame", titleEn: "Arirang TV - [Arts Avenue 2018] Ep.11 - Into a Time Frame", date: "2018. 03. 15", url: "https://youtu.be/mOYiATm2N_w?si=JEVk35p14BNXYN2n" },
+      { title: "[문화요] 창 너머, 풍경에 머무는 시간 ❘ 갤러리분도 ‘임창민 전’", titleEn: "[Munhwayo] Beyond the Window, Time Spent in the Landscape | LIM Changmin at Gallery Bundo", date: "2026. 05. 08", url: "https://youtu.be/68AjGw-rsyA?si=X0Kb0ggDg1wiKaG_" },
+      { title: "[MBN이 만난 작가] 사진과 영상을 결합하는 임창민 [MBN-i]", titleEn: "[Artists Meet MBN] LIM Changmin Combines Photography and Video [MBN-i]", date: "2021. 06. 11", url: "https://youtu.be/zq3z4SwZV1Y?si=zOLWzAtwN-2lDjFU" },
+      { title: "더샵갤러리 STAY # 스페셜 아트 도슨트 강희", titleEn: "THE SHARP Gallery STAY # Special Art Docent Kang Hee", date: "2024. 03. 02", url: "https://youtu.be/0YSwA-OT2WA?si=g2UKSfvOtSi0cQyR" },
+      { title: "TBC문화로 채움 - 미디어아트 작가 임창민", titleEn: "TBC Culture: Media Artist LIM Changmin", date: "2022. 12. 15", url: "https://www.youtube.com/watch?v=XeaYo-8HW-o" },
+      { title: "임창민의 사진과 영상의 결합 / 월간 「사진예술」 (11월호)", titleEn: "LIM Changmin's Fusion of Photography and Video / Photography Art Monthly (November Issue)", date: "2021. 11. 24", url: "https://youtu.be/TrUgYU4q1F4?si=eJntszECJBEOCj45" },
+      { title: "[전시 따라잡기] 임창민 개인전…갤러리분도 22일까지", titleEn: "[Exhibition Highlights] LIM Changmin Solo Exhibition at Gallery Bundo Through the 22nd", date: "2026.05.05", url: "https://www.idaegu.co.kr/news/articleView.html?idxno=547047" },
+      { title: "사진과 동영상으로 빚어낸 정중동의 미학…homage to 박동준 2026_임창민 展", titleEn: "The Aesthetics of Movement in Stillness Through Photography and Video: Homage to Park Dong Jun 2026, LIM Changmin", date: "2026. 04. 27", url: "https://www.yeongnam.com/web/view.php?key=20260427029379416" },
+      { title: "고요 속 흐름을 담다···미디어아티스트 임창민 ‘Homage to 박동준’展, 대구 갤러리분도서 개막", titleEn: "Capturing Flow Within Stillness: Media Artist LIM Changmin's Homage to Park Dong Jun Opens at Gallery Bundo, Daegu", date: "2026. 04. 15", url: "https://www.kbmaeil.com/article/20260415500542" },
+      { title: "\"멈춰 있는 듯 흐르는 자연의 시간\"…임창민 '이터널 시즌즈'展", titleEn: "\"Nature's Time Flows as If Standing Still\": LIM Changmin's Eternal Seasons Exhibition", date: "2025. 07. 14", url: "https://www.news1.kr/life-culture/performance-exhibition/5844622" },
+      { title: "세계 곳곳의 풍경, 한 화면에 엮인 영원한 계절의 사유, 미디어 아티스트 임창민 개인전《Eternal Seasons : INTO A TIME FRAME》展", titleEn: "Landscapes from Around the World and Reflections on Eternal Seasons in One Frame: LIM Changmin's Solo Exhibition Eternal Seasons: INTO A TIME FRAME", date: "2025. 07. 12", url: "https://www.ikoreanspirit.com/news/articleView.html?idxno=80743" },
+      { title: "아트리움 모리, 미디어 아티스트 임창민 작가 개인전 'Time-warp' 개최", titleEn: "Artrium Mori Presents Media Artist LIM Changmin's Solo Exhibition Time-Warp", date: "2024. 07. 07", url: "https://www.yeongnam.com/web/view.php?key=20240703010000419" },
+      { title: "성주 아트리움모리, 미디어 아티스트 임창민 개인전 ‘타임워프(Time-warp)’", titleEn: "Media Artist LIM Changmin's Solo Exhibition Time-Warp at Artrium Mori, Seongju", date: "2024. 07. 03", url: "https://www.imaeil.com/page/view/2024070312030394061" },
     ],
   },
+};
+
+window.pressEnglishTitle = (item) => {
+  if (typeof item.titleEn === "string") return item.titleEn.trim();
+  return window.portfolioContentDefaults.press.items.find((entry) => entry.title === item.title)?.titleEn || "";
 };
 
 window.resolveKoreanAbout = (saved, key) => {
