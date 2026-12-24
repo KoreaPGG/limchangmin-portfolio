@@ -204,12 +204,14 @@ test("Contact renders saved bilingual addresses and email from About content", a
   assert.match(html, /href="mailto:studio@example\.test"/);
   assert.match(html, /data-en="Seoul &amp; Daegu" data-ko="서울 &amp; 대구"/);
   assert.equal((html.match(/studio@example\.test/g) || []).length, 2);
-  assert.match(html, /class="site-footer"/);
-  assert.doesNotMatch(html, /class="footer-details"/);
+  assert.doesNotMatch(html, /class="site-footer"|class="footer-instagram"|class="footer-details"/);
+  assert.match(html, /class="instagram-link"/);
+  assert.match(html, /@lim_changmin_official/);
   const press = await render("press", null, [], "en", {
     contact: { email: "studio@example.test", addressKo: "서울 주소", addressEn: "Seoul address" },
   });
   assert.match(press, /href="mailto:studio@example\.test"/);
+  assert.match(press, /class="footer-instagram"/);
   assert.match(press, /data-en="Seoul address" data-ko="서울 주소"/);
 });
 

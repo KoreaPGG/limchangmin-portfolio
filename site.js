@@ -56,17 +56,17 @@ function header() {
   </header>`;
 }
 
-function footer(showDetails = true) {
+function footer() {
   const { email, addressEn, addressKo } = siteContent.about.contact;
   return `<footer class="site-footer">
     <a class="footer-instagram" href="${instagramUrl}" target="_blank" rel="noreferrer" aria-label="Instagram">
       ${instagramIcon()}
     </a>
-    ${showDetails ? `<div class="footer-details">
+    <div class="footer-details">
       <a href="${instagramUrl}" target="_blank" rel="noreferrer">@lim_changmin_official</a>
       <p data-en="${escapeHtml(addressEn)}" data-ko="${escapeHtml(addressKo)}"></p>
       <a href="${escapeHtml(emailPath(email))}">${escapeHtml(email)}</a>
-    </div>` : ""}
+    </div>
   </footer>`;
 }
 
@@ -325,7 +325,7 @@ async function initializeSite() {
       }
     }));
   }
-  app.innerHTML = `${header()}${loadErrors.map((error) => `<p role="alert">${escapeHtml(error)}</p>`).join("")}${(pageContent[page] || renderHome)()}${page === "home" ? "" : footer(page !== "contact")}`;
+  app.innerHTML = `${header()}${loadErrors.map((error) => `<p role="alert">${escapeHtml(error)}</p>`).join("")}${(pageContent[page] || renderHome)()}${["home", "contact"].includes(page) ? "" : footer()}`;
   applyLanguage();
   document.querySelectorAll("[data-language]").forEach((button) => {
     button.addEventListener("click", () => {
