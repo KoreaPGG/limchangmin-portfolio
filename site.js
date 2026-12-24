@@ -158,6 +158,7 @@ function renderAbout() {
       <a href="#press">PRESS</a>
     </nav>
     <div class="about-content">
+      <span class="about-snap-point" aria-hidden="true"></span>
       <section id="about" class="about-intro">
         <img class="portrait" src="${escapeHtml(assetPath(about.portrait || "profile.jpg"))}" alt="Portrait of ${escapeHtml(artistName(about.name))}" />
         <h1>${escapeHtml(artistName(about.name))}</h1>
@@ -296,6 +297,50 @@ function applyLanguage() {
   });
 }
 
+function navigateToPreviousAboutSnapPoint() {
+  const points = [...document.querySelectorAll(".about-snap-point")];
+  const currentIndex = points.findIndex((point) => Math.abs(point.getBoundingClientRect().top - 34) < 10);
+  if (currentIndex < 0) return false;
+
+  const previousPoint = points[currentIndex - 1];
+  const top = previousPoint ? previousPoint.getBoundingClientRect().top + window.scrollY - 34 : 0;
+  window.scrollTo({ top, behavior: "smooth" });
+  return true;
+}
+
+function initializeAboutSnapScroll() {
+  window.addEventListener("wheel", (event) => {
+    if (event.deltaY < 0 && navigateToPreviousAboutSnapPoint()) event.preventDefault();
+  }, { passive: false });
+
+  window.addEventListener("keydown", (event) => {
+    if (["ArrowUp", "PageUp"].includes(event.key) && navigateToPreviousAboutSnapPoint()) {
+      event.preventDefault();
+    }
+  });
+
+  let touchStartY = 0;
+  let touchHandled = false;
+  window.addEventListener("touchstart", (event) => {
+    touchStartY = event.touches[0]?.clientY ?? 0;
+    touchHandled = false;
+  }, { passive: true });
+  window.addEventListener("touchmove", (event) => {
+    if (touchHandled) {
+      event.preventDefault();
+      return;
+    }
+    const touchY = event.touches[0]?.clientY ?? touchStartY;
+    if (touchY - touchStartY > 6 && navigateToPreviousAboutSnapPoint()) {
+      touchHandled = true;
+      event.preventDefault();
+    }
+  }, { passive: false });
+  window.addEventListener("touchend", () => {
+    touchHandled = false;
+  }, { passive: true });
+}
+
 function mergeContent(defaults, saved) {
   if (Array.isArray(defaults)) return Array.isArray(saved) ? saved : defaults;
   if (defaults && typeof defaults === "object") {
@@ -341,6 +386,7 @@ async function initializeSite() {
   }
   app.innerHTML = `${header()}${loadErrors.map((error) => `<p role="alert">${escapeHtml(error)}</p>`).join("")}${(pageContent[page] || renderHome)()}${["home", "contact"].includes(page) ? "" : footer()}`;
   applyLanguage();
+  if (page === "about") initializeAboutSnapScroll();
   document.querySelectorAll("[data-language]").forEach((button) => {
     button.addEventListener("click", () => {
       language = button.dataset.language;

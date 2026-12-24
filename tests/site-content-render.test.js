@@ -211,7 +211,7 @@ test("About shows the saved Press list below Current and links to it from the in
   const snapOrder = ["about", "exhibitions", "group-exhibitions", "current", "press"]
     .map((id) => html.indexOf(`<section id="${id}"`));
   assert.ok(snapOrder.every((position, index) => position >= 0 && (index === 0 || snapOrder[index - 1] < position)));
-  assert.equal((html.match(/<span class="about-snap-point"/g) || []).length, 4);
+  assert.equal((html.match(/<span class="about-snap-point"/g) || []).length, 5);
   assert.doesNotMatch(html, /nav-submenu|href="\/press\/"/);
   assert.ok(html.indexOf('id="current"') < html.indexOf('id="press"'));
   const list = html.match(/<ul class="press-list">[\s\S]*?<\/ul>/)?.[0];
