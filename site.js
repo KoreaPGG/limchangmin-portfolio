@@ -125,7 +125,6 @@ function renderWork() {
         <img class="lightbox-image" alt="" />
         <button class="lightbox-play" type="button" hidden data-en-label="Play video" data-ko-label="영상 재생">▶</button>
       </div>
-      <button class="lightbox-close" type="button" data-en-label="Close artwork" data-ko-label="작품 닫기">×</button>
     </dialog>
     <dialog class="video-lightbox" aria-label="Work video">
       <video class="video-lightbox-player" controls playsinline preload="none"></video>
@@ -483,7 +482,7 @@ if (page === "work") {
   });
 
   dialog.addEventListener("click", (event) => {
-    if (event.target !== playButton) dialog.close();
+    if (event.target === dialog) dialog.close();
   });
   dialog.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {

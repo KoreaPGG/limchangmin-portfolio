@@ -665,7 +665,6 @@ button {
   display: none;
 }
 
-.lightbox-close,
 .video-lightbox-close {
   position: absolute;
   z-index: 2;

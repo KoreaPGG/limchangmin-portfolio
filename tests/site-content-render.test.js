@@ -161,6 +161,8 @@ test("Work marks only videos and renders titles for both types of artwork", asyn
   assert.doesNotMatch(cards[1][1], /work-play-icon/);
   assert.match(cards[1][1], /<p>Image work<\/p>/);
   assert.match(html, /class="lightbox-play" type="button" hidden data-en-label="Play video" data-ko-label="영상 재생">▶<\/button>/);
+  assert.doesNotMatch(html, /class="lightbox-close"/);
+  assert.match(html, /class="video-lightbox-close"/);
 });
 
 test("Contact remains in the main navigation while About keeps saved names uppercase", async () => {
