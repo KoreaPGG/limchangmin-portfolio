@@ -14,6 +14,18 @@ async function render(page, savedContent, works = [], preferredLanguage = "en", 
     style: { removeProperty() {}, setProperty() {} },
   };
   const videoStatus = { textContent: "" };
+  const hero = { classList: { add() {}, remove() {} } };
+  const backgroundVideo = {
+    clientWidth: 1280,
+    clientHeight: 832,
+    style: { setProperty() {} },
+    closest: () => hero,
+    getAttribute: (name) => name === "src" ? backgroundVideo.src || null : null,
+    addEventListener() {},
+    load() {},
+    play: async () => {},
+  };
+  const retryButton = { addEventListener() {}, hidden: true };
   const dialog = {
     querySelector: () => image,
     addEventListener() {},
@@ -46,12 +58,14 @@ async function render(page, savedContent, works = [], preferredLanguage = "en", 
     console: { error() {}, warn() {} },
     localStorage: { getItem: () => preferredLanguage, setItem() {} },
     document: {
-      documentElement: {},
+      documentElement: { classList: { add() {} } },
       body: { dataset: { page } },
       querySelector: (selector) => ({
         "#app": app,
         ".work-lightbox": dialog,
         ".video-lightbox": videoDialog,
+        ".hero-video": backgroundVideo,
+        ".hero-retry": retryButton,
       })[selector],
       querySelectorAll: () => [],
     },
@@ -175,7 +189,9 @@ test("Contact remains in the main navigation while About keeps saved names upper
   assert.equal((html.match(/href="\/contact\/"/g) || []).length, 1);
   assert.doesNotMatch(html.match(/<nav class="about-index"[\s\S]*?<\/nav>/)[0], /CONTACT/);
   const contact = await render("contact");
-  assert.match(contact, /<h1 class="visually-hidden">CONTACT<\/h1>/);
+  assert.match(contact, /<h1 class="contact-heading">CONTACT<\/h1>/);
+  assert.match(contact, /<video class="hero-video" autoplay muted loop playsinline preload="auto"/);
+  assert.match(contact, /<p class="contact-name" aria-label="LIM changmin"><span>LIM<\/span><span>changmin<\/span><\/p>/);
   assert.match(contact, /href="mailto:nyapril@naver\.com"/);
 });
 
@@ -189,7 +205,13 @@ test("About shows the saved Press list below Current and links to it from the in
   assert.match(html, /class="about-index"[\s\S]*href="#press">PRESS<\/a>/);
   assert.doesNotMatch(html, /href="#(?:exhibitions|current)"/);
   assert.match(html, /<section id="exhibitions"/);
+  assert.match(html, /<section id="group-exhibitions" class="about-section"/);
   assert.match(html, /<section id="current"/);
+  assert.match(html, /<section id="current" class="about-section current-section">[\s\S]*(?:학력|Education)[\s\S]*(?:현재 활동|Current)/);
+  const snapOrder = ["about", "exhibitions", "group-exhibitions", "current", "press"]
+    .map((id) => html.indexOf(`<section id="${id}"`));
+  assert.ok(snapOrder.every((position, index) => position >= 0 && (index === 0 || snapOrder[index - 1] < position)));
+  assert.equal((html.match(/<span class="about-snap-point"/g) || []).length, 4);
   assert.doesNotMatch(html, /nav-submenu|href="\/press\/"/);
   assert.ok(html.indexOf('id="current"') < html.indexOf('id="press"'));
   const list = html.match(/<ul class="press-list">[\s\S]*?<\/ul>/)?.[0];
@@ -205,6 +227,7 @@ test("Contact renders saved bilingual addresses and email from About content", a
   });
   assert.match(html, /href="mailto:studio@example\.test"/);
   assert.match(html, /data-en="Seoul &amp; Daegu" data-ko="서울 &amp; 대구"/);
+  assert.match(html, /<div class="contact-layout">[\s\S]*INSTAGRAM[\s\S]*data-en="EMAIL"[\s\S]*data-en="ADDRESS"/);
   assert.equal((html.match(/studio@example\.test/g) || []).length, 2);
   assert.doesNotMatch(html, /class="site-footer"|class="footer-instagram"|class="footer-details"/);
   assert.match(html, /class="instagram-link"/);

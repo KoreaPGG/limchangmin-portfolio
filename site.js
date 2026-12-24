@@ -5,6 +5,7 @@ let works = [...window.portfolioWorks].sort((a, b) => b.year - a.year);
 
 const page = document.body.dataset.page || "home";
 const app = document.querySelector("#app");
+if (page === "about") document.documentElement.classList.add("about-snap-scroll");
 let siteContent = window.portfolioContentDefaults;
 let language = "ko";
 try {
@@ -38,7 +39,7 @@ function instagramIcon() {
 
 function header() {
   const active = page === "home" ? "" : page;
-  return `<header class="site-header${page === "home" ? " site-header--hero" : ""}">
+  return `<header class="site-header${["home", "contact"].includes(page) ? " site-header--hero" : ""}${page === "contact" ? " site-header--contact" : ""}">
     <div class="header-left">
       <a class="site-title" href="/" aria-label="LIM Changmin home">LIM Changmin</a>
       <nav class="primary-nav" aria-label="Main navigation">
@@ -162,15 +163,10 @@ function renderAbout() {
         <h1>${escapeHtml(artistName(about.name))}</h1>
         <div class="biography">${renderBiography()}</div>
       </section>
-      <section id="exhibitions" class="about-section">
-        <span id="history"></span>
-        <div class="about-exhibitions-content">${renderAboutExhibitions()}</div>
-      </section>
-      <section id="current" class="about-section current-section">
-        <div class="about-current-content">${renderAboutCurrent()}</div>
-      </section>
+      <div class="about-exhibitions-content">${renderAboutExhibitions()}</div>
     </div>
     <section id="press" class="about-section about-press" aria-labelledby="about-press-heading">
+      <span class="about-snap-point" aria-hidden="true"></span>
       <h2 id="about-press-heading">PRESS</h2>
       ${renderPressList()}
     </section>
@@ -188,14 +184,25 @@ function localizedAboutItems(key, renderItems) {
 
 function renderAboutExhibitions() {
   const headings = siteContent.about.headings;
-  return `<h2>${escapeHtml(language === "ko" ? "주요 개인전" : headings.soloExhibitions)}</h2>
-    ${localizedAboutItems("soloExhibitions", exhibitionList)}
-    <h2 class="group-heading">${escapeHtml(language === "ko" ? "주요 그룹전" : headings.groupExhibitions)}</h2>
-    ${localizedAboutItems("groupExhibitions", exhibitionList)}
-    <div class="education-block">
+  return `<span class="about-snap-point" aria-hidden="true"></span>
+    <section id="exhibitions" class="about-section">
+      <span id="history"></span>
+      <h2>${escapeHtml(language === "ko" ? "주요 개인전" : headings.soloExhibitions)}</h2>
+      ${localizedAboutItems("soloExhibitions", exhibitionList)}
+    </section>
+    <span class="about-snap-point" aria-hidden="true"></span>
+    <section id="group-exhibitions" class="about-section">
+      <h2 class="group-heading">${escapeHtml(language === "ko" ? "주요 그룹전" : headings.groupExhibitions)}</h2>
+      ${localizedAboutItems("groupExhibitions", exhibitionList)}
+    </section>
+    <span class="about-snap-point" aria-hidden="true"></span>
+    <section id="current" class="about-section current-section">
+      <div class="education-block">
       <h2>${escapeHtml(language === "ko" ? "학력" : headings.education)}</h2>
       ${localizedAboutItems("education", (items) => `<ul>${items.map((entry) => `<li>${escapeHtml(entry)}</li>`).join("")}</ul>`)}
-    </div>`;
+      </div>
+      <div class="about-current-content">${renderAboutCurrent()}</div>
+    </section>`;
 }
 
 function renderAboutCurrent() {
@@ -219,13 +226,21 @@ function renderBiography() {
 
 function renderContact() {
   const { email, addressEn, addressKo } = siteContent.about.contact;
-  return `<main class="contact-page page-content">
-    <h1 class="visually-hidden">CONTACT</h1>
-    <div class="contact-details">
-      <p><span data-en="EMAIL" data-ko="이메일"></span><a href="${escapeHtml(emailPath(email))}">${escapeHtml(email)}</a></p>
-      <p><span>INSTAGRAM</span><a href="${instagramUrl}" target="_blank" rel="noreferrer">@lim_changmin_official</a></p>
-      <p><span data-en="ADDRESS" data-ko="주소"></span><span data-en="${escapeHtml(addressEn)}" data-ko="${escapeHtml(addressKo)}"></span></p>
+  return `<main class="contact-page hero page-content">
+    <video class="hero-video" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+    <div class="hero-skeleton" aria-hidden="true"></div>
+    <div class="contact-layout">
+      <div class="contact-intro">
+        <h1 class="contact-heading">CONTACT</h1>
+        <p class="contact-name" aria-label="LIM changmin"><span>LIM</span><span>changmin</span></p>
+      </div>
+      <div class="contact-details">
+        <p><span>INSTAGRAM</span><a href="${instagramUrl}" target="_blank" rel="noreferrer">@lim_changmin_official</a></p>
+        <p><span data-en="EMAIL" data-ko="이메일"></span><a href="${escapeHtml(emailPath(email))}">${escapeHtml(email)}</a></p>
+        <p><span data-en="ADDRESS" data-ko="주소"></span><span data-en="${escapeHtml(addressEn)}" data-ko="${escapeHtml(addressKo)}"></span></p>
+      </div>
     </div>
+    <button class="hero-retry" type="button" hidden data-en="PLAY BACKGROUND VIDEO" data-ko="배경 영상 재생"></button>
   </main>`;
 }
 
@@ -338,7 +353,7 @@ async function initializeSite() {
     });
   });
 
-if (page === "home") {
+if (["home", "contact"].includes(page)) {
   // Content bounds in 480×270 frames, excluding borders baked into the videos.
   const homeVideos = [
     { source: "home-videos/work-003.mp4?v=4", bounds: [45, 3, 391, 264] },
@@ -380,7 +395,10 @@ if (page === "home") {
       console.warn("Unable to read the previous home video.", error);
     }
 
-    const choices = homeVideos.filter(({ source }) => source !== lastVideo);
+    const previousVideo = homeVideos.find(({ source }) => source === lastVideo);
+    const choices = page === "contact" && previousVideo
+      ? [previousVideo]
+      : homeVideos.filter(({ source }) => source !== lastVideo);
     currentVideo = choices[Math.floor(Math.random() * choices.length)];
     lastVideo = currentVideo.source;
     try {
