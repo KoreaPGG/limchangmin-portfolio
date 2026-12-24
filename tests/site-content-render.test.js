@@ -144,16 +144,17 @@ test("Work marks only videos and renders titles for both types of artwork", asyn
   assert.match(html, /class="lightbox-play" type="button" hidden/);
 });
 
-test("Contact is linked from the navigation and About; saved names use uppercase surname", async () => {
+test("Contact remains in the main navigation while About keeps saved names uppercase", async () => {
   const html = await render("about", {
     name: "Lim Changmin",
     biography: ["Lim Chang Min and Lim's works."],
   });
   assert.match(html, /<h1>LIM Changmin<\/h1>/);
   assert.match(html, /LIM Chang Min and LIM&#39;s works/);
-  assert.equal((html.match(/href="\/contact\/"/g) || []).length, 2);
+  assert.equal((html.match(/href="\/contact\/"/g) || []).length, 1);
+  assert.doesNotMatch(html.match(/<nav class="about-index"[\s\S]*?<\/nav>/)[0], /CONTACT/);
   const contact = await render("contact");
-  assert.match(contact, /<h1>CONTACT<\/h1>/);
+  assert.match(contact, /<h1 class="visually-hidden">CONTACT<\/h1>/);
   assert.match(contact, /href="mailto:nyapril@naver\.com"/);
 });
 
@@ -183,7 +184,9 @@ test("Contact renders saved bilingual addresses and email from About content", a
   });
   assert.match(html, /href="mailto:studio@example\.test"/);
   assert.match(html, /data-en="Seoul &amp; Daegu" data-ko="서울 &amp; 대구"/);
-  assert.equal((html.match(/studio@example\.test/g) || []).length, 4);
+  assert.equal((html.match(/studio@example\.test/g) || []).length, 2);
+  assert.match(html, /class="site-footer"/);
+  assert.doesNotMatch(html, /class="footer-details"/);
   const press = await render("press", null, [], "en", {
     contact: { email: "studio@example.test", addressKo: "서울 주소", addressEn: "Seoul address" },
   });

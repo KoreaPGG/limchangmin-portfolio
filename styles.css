@@ -385,14 +385,15 @@ button {
 
 .about-layout {
   display: grid;
-  grid-template-columns: 112px minmax(0, 420px);
-  gap: 64px;
+  grid-template-columns: 112px minmax(0, 1fr);
+  column-gap: 64px;
   align-items: start;
   padding: 0 64px;
   padding-bottom: 140px;
 }
 
 .about-index {
+  grid-row: 1 / span 2;
   position: sticky;
   top: 32px;
   display: flex;
@@ -416,6 +417,13 @@ button {
 .about-content {
   min-width: 0;
   max-width: 420px;
+}
+
+.about-press {
+  grid-column: 2;
+  width: 100%;
+  max-width: 1000px;
+  min-width: 0;
 }
 
 .portrait {
@@ -519,10 +527,13 @@ button {
   padding-bottom: 125px;
 }
 
-.contact-page h1 {
-  margin: 0 0 32px;
-  font-size: 22px;
-  font-weight: 500;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .contact-details {
@@ -748,8 +759,8 @@ button {
   }
 
   .about-layout {
-    grid-template-columns: max-content minmax(0, 357px);
-    gap: 26px;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 26px;
     padding: 0 64px 140px;
   }
 
@@ -831,7 +842,7 @@ button {
 
   .about-layout {
     grid-template-columns: max-content minmax(0, 1fr);
-    gap: 12px;
+    column-gap: 12px;
     padding: 0 20px 140px;
   }
 

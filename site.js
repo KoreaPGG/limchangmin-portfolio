@@ -56,17 +56,17 @@ function header() {
   </header>`;
 }
 
-function footer() {
+function footer(showDetails = true) {
   const { email, addressEn, addressKo } = siteContent.about.contact;
   return `<footer class="site-footer">
     <a class="footer-instagram" href="${instagramUrl}" target="_blank" rel="noreferrer" aria-label="Instagram">
       ${instagramIcon()}
     </a>
-    <div class="footer-details">
+    ${showDetails ? `<div class="footer-details">
       <a href="${instagramUrl}" target="_blank" rel="noreferrer">@lim_changmin_official</a>
       <p data-en="${escapeHtml(addressEn)}" data-ko="${escapeHtml(addressKo)}"></p>
       <a href="${escapeHtml(emailPath(email))}">${escapeHtml(email)}</a>
-    </div>
+    </div>` : ""}
   </footer>`;
 }
 
@@ -154,7 +154,6 @@ function renderAbout() {
     <nav class="about-index" aria-label="About sections">
       <a href="#about">${escapeHtml(headings.navAbout)}</a>
       <a href="#press">PRESS</a>
-      <a href="${pagePath("contact")}">CONTACT</a>
     </nav>
     <div class="about-content">
       <section id="about" class="about-intro">
@@ -169,11 +168,11 @@ function renderAbout() {
       <section id="current" class="about-section current-section">
         <div class="about-current-content">${renderAboutCurrent()}</div>
       </section>
-      <section id="press" class="about-section" aria-labelledby="about-press-heading">
-        <h2 id="about-press-heading">PRESS</h2>
-        ${renderPressList()}
-      </section>
     </div>
+    <section id="press" class="about-section about-press" aria-labelledby="about-press-heading">
+      <h2 id="about-press-heading">PRESS</h2>
+      ${renderPressList()}
+    </section>
   </main>`;
 }
 
@@ -220,7 +219,7 @@ function renderBiography() {
 function renderContact() {
   const { email, addressEn, addressKo } = siteContent.about.contact;
   return `<main class="contact-page page-content">
-    <h1>CONTACT</h1>
+    <h1 class="visually-hidden">CONTACT</h1>
     <div class="contact-details">
       <p><span data-en="EMAIL" data-ko="이메일"></span><a href="${escapeHtml(emailPath(email))}">${escapeHtml(email)}</a></p>
       <p><span>INSTAGRAM</span><a href="${instagramUrl}" target="_blank" rel="noreferrer">@lim_changmin_official</a></p>
@@ -320,7 +319,7 @@ async function initializeSite() {
       }
     }));
   }
-  app.innerHTML = `${header()}${loadErrors.map((error) => `<p role="alert">${escapeHtml(error)}</p>`).join("")}${(pageContent[page] || renderHome)()}${page === "home" ? "" : footer()}`;
+  app.innerHTML = `${header()}${loadErrors.map((error) => `<p role="alert">${escapeHtml(error)}</p>`).join("")}${(pageContent[page] || renderHome)()}${page === "home" ? "" : footer(page !== "contact")}`;
   applyLanguage();
   document.querySelectorAll("[data-language]").forEach((button) => {
     button.addEventListener("click", () => {
