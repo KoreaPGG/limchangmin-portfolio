@@ -6,7 +6,7 @@ const vm = require("node:vm");
 const defaultsSource = fs.readFileSync("site-content.js", "utf8");
 const siteSource = fs.readFileSync("site.js", "utf8");
 
-async function render(page, savedContent, works = [], preferredLanguage = "en", aboutContent = null, pressContent = null) {
+async function render(page, savedContent, works = [], preferredLanguage = "en", aboutContent = null, pressContent = null, testState = {}) {
   const app = { innerHTML: "" };
   const image = { addEventListener() {} };
   const videoPlayer = {
@@ -52,6 +52,12 @@ async function render(page, savedContent, works = [], preferredLanguage = "en", 
   const context = vm.createContext({
     window,
     URL,
+    sessionStorage: {
+      getItem: (key) => key === "home-video" ? testState.previousBackgroundVideo || null : null,
+      setItem: (key, value) => {
+        if (key === "home-video") testState.selectedBackgroundVideo = value;
+      },
+    },
     IntersectionObserver: class {
       observe() {}
     },
@@ -193,6 +199,16 @@ test("Contact remains in the main navigation while About keeps saved names upper
   assert.match(contact, /<video class="hero-video" autoplay muted loop playsinline preload="auto"/);
   assert.match(contact, /<p class="contact-name" aria-label="LIM Changmin"><span>LIM<\/span><span>Changmin<\/span><\/p>/);
   assert.match(contact, /href="mailto:nyapril@naver\.com"/);
+});
+
+test("Contact rotates its background instead of repeating the home background", async () => {
+  const previousBackgroundVideo = "home-videos/work-003.mp4?v=4";
+  const testState = { previousBackgroundVideo };
+
+  await render("contact", null, [], "en", null, null, testState);
+
+  assert.ok(testState.selectedBackgroundVideo);
+  assert.notEqual(testState.selectedBackgroundVideo, previousBackgroundVideo);
 });
 
 test("About shows the saved Press list below Current and links to it from the index", async () => {

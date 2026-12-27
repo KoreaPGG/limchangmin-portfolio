@@ -464,10 +464,7 @@ if (["home", "contact"].includes(page)) {
       console.warn("Unable to read the previous home video.", error);
     }
 
-    const previousVideo = homeVideos.find(({ source }) => source === lastVideo);
-    const choices = page === "contact" && previousVideo
-      ? [previousVideo]
-      : homeVideos.filter(({ source }) => source !== lastVideo);
+    const choices = homeVideos.filter(({ source }) => source !== lastVideo);
     currentVideo = choices[Math.floor(Math.random() * choices.length)];
     lastVideo = currentVideo.source;
     try {
