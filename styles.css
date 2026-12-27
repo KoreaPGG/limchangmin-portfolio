@@ -28,10 +28,17 @@ html.about-snap-scroll {
   scroll-snap-type: y mandatory;
 }
 
+html.about-snap-scroll .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #fff;
+}
+
 .about-snap-point {
   display: block;
   height: 1px;
-  scroll-margin-top: 34px;
+  scroll-margin-top: var(--about-snap-offset, 34px);
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
@@ -411,7 +418,7 @@ button {
 .about-index {
   grid-row: 1 / span 2;
   position: sticky;
-  top: 32px;
+  top: calc(var(--about-header-height, 0px) + 24px);
   display: flex;
   flex-direction: column;
   gap: 14px;

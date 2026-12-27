@@ -299,16 +299,25 @@ function applyLanguage() {
 
 function navigateToPreviousAboutSnapPoint() {
   const points = [...document.querySelectorAll(".about-snap-point")];
-  const currentIndex = points.findIndex((point) => Math.abs(point.getBoundingClientRect().top - 34) < 10);
+  const snapOffset = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--about-snap-offset")) || 34;
+  const currentIndex = points.findIndex((point) => Math.abs(point.getBoundingClientRect().top - snapOffset) < 10);
   if (currentIndex < 0) return false;
 
   const previousPoint = points[currentIndex - 1];
-  const top = previousPoint ? previousPoint.getBoundingClientRect().top + window.scrollY - 34 : 0;
+  const top = previousPoint ? previousPoint.getBoundingClientRect().top + window.scrollY - snapOffset : 0;
   window.scrollTo({ top, behavior: "smooth" });
   return true;
 }
 
 function initializeAboutSnapScroll() {
+  const updateAboutHeaderOffset = () => {
+    const headerHeight = document.querySelector(".site-header")?.offsetHeight ?? 0;
+    document.documentElement.style?.setProperty("--about-header-height", `${headerHeight}px`);
+    document.documentElement.style?.setProperty("--about-snap-offset", `${headerHeight + 16}px`);
+  };
+  updateAboutHeaderOffset();
+  window.addEventListener("resize", updateAboutHeaderOffset, { passive: true });
+
   window.addEventListener("wheel", (event) => {
     if (event.deltaY < 0 && navigateToPreviousAboutSnapPoint()) event.preventDefault();
   }, { passive: false });
