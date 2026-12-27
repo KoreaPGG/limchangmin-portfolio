@@ -233,7 +233,7 @@ function renderContact() {
     <div class="contact-layout">
       <div class="contact-intro">
         <h1 class="contact-heading">CONTACT</h1>
-        <p class="contact-name" aria-label="LIM changmin"><span>LIM</span><span>changmin</span></p>
+        <p class="contact-name" aria-label="LIM Changmin"><span>LIM</span><span>Changmin</span></p>
       </div>
       <div class="contact-details">
         <p><span>INSTAGRAM</span><a href="${instagramUrl}" target="_blank" rel="noreferrer">@lim_changmin_official</a></p>

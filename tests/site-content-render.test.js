@@ -191,7 +191,7 @@ test("Contact remains in the main navigation while About keeps saved names upper
   const contact = await render("contact");
   assert.match(contact, /<h1 class="contact-heading">CONTACT<\/h1>/);
   assert.match(contact, /<video class="hero-video" autoplay muted loop playsinline preload="auto"/);
-  assert.match(contact, /<p class="contact-name" aria-label="LIM changmin"><span>LIM<\/span><span>changmin<\/span><\/p>/);
+  assert.match(contact, /<p class="contact-name" aria-label="LIM Changmin"><span>LIM<\/span><span>Changmin<\/span><\/p>/);
   assert.match(contact, /href="mailto:nyapril@naver\.com"/);
 });
 
