@@ -25,7 +25,11 @@ html {
 }
 
 html.about-snap-scroll {
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: y proximity;
+}
+
+html.about-snap-scroll.about-snap-scroll--released {
+  scroll-snap-type: none;
 }
 
 html.about-snap-scroll .site-header {

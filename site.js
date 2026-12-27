@@ -297,18 +297,6 @@ function applyLanguage() {
   });
 }
 
-function navigateToPreviousAboutSnapPoint() {
-  const points = [...document.querySelectorAll(".about-snap-point")];
-  const snapOffset = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--about-snap-offset")) || 34;
-  const currentIndex = points.findIndex((point) => Math.abs(point.getBoundingClientRect().top - snapOffset) < 10);
-  if (currentIndex < 0) return false;
-
-  const previousPoint = points[currentIndex - 1];
-  const top = previousPoint ? previousPoint.getBoundingClientRect().top + window.scrollY - snapOffset : 0;
-  window.scrollTo({ top, behavior: "smooth" });
-  return true;
-}
-
 function initializeAboutSnapScroll() {
   const updateAboutHeaderOffset = () => {
     const headerHeight = document.querySelector(".site-header")?.offsetHeight ?? 0;
@@ -318,35 +306,61 @@ function initializeAboutSnapScroll() {
   updateAboutHeaderOffset();
   window.addEventListener("resize", updateAboutHeaderOffset, { passive: true });
 
+  let releasedPoint = null;
+  const releaseAboutSnapPoint = () => {
+    const points = [...document.querySelectorAll(".about-snap-point")];
+    const snapOffset = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--about-snap-offset")) || 34;
+    const currentPoint = points.find((point) => Math.abs(point.getBoundingClientRect().top - snapOffset) < 10);
+    if (!currentPoint) return false;
+    releasedPoint = currentPoint;
+    document.documentElement.classList.add("about-snap-scroll--released");
+    return true;
+  };
   window.addEventListener("wheel", (event) => {
-    if (event.deltaY < 0 && navigateToPreviousAboutSnapPoint()) event.preventDefault();
+    if (event.deltaY && releaseAboutSnapPoint()) {
+      event.preventDefault();
+      window.scrollBy({ top: event.deltaY, behavior: "instant" });
+    }
   }, { passive: false });
 
   window.addEventListener("keydown", (event) => {
-    if (["ArrowUp", "PageUp"].includes(event.key) && navigateToPreviousAboutSnapPoint()) {
-      event.preventDefault();
+    if (!["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(event.key) || !releaseAboutSnapPoint()) return;
+    event.preventDefault();
+    if (event.key === "Home") window.scrollTo({ top: 0, behavior: "instant" });
+    else if (event.key === "End") window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+    else {
+      const direction = ["ArrowUp", "PageUp"].includes(event.key) ? -1 : 1;
+      const distance = ["PageDown", "PageUp", " "].includes(event.key) ? window.innerHeight * 0.9 : 40;
+      window.scrollBy({ top: direction * distance, behavior: "instant" });
     }
   });
 
-  let touchStartY = 0;
-  let touchHandled = false;
+  let lastTouchY = 0;
+  let touchReleasedSnap = false;
   window.addEventListener("touchstart", (event) => {
-    touchStartY = event.touches[0]?.clientY ?? 0;
-    touchHandled = false;
+    lastTouchY = event.touches[0]?.clientY ?? 0;
+    touchReleasedSnap = false;
   }, { passive: true });
   window.addEventListener("touchmove", (event) => {
-    if (touchHandled) {
-      event.preventDefault();
-      return;
-    }
-    const touchY = event.touches[0]?.clientY ?? touchStartY;
-    if (touchY - touchStartY > 6 && navigateToPreviousAboutSnapPoint()) {
-      touchHandled = true;
-      event.preventDefault();
-    }
+    if (touchReleasedSnap) return;
+    const touchY = event.touches[0]?.clientY ?? lastTouchY;
+    if (Math.abs(touchY - lastTouchY) <= 6 || !releaseAboutSnapPoint()) return;
+    event.preventDefault();
+    window.scrollBy({ top: lastTouchY - touchY, behavior: "instant" });
+    lastTouchY = touchY;
+    touchReleasedSnap = true;
   }, { passive: false });
   window.addEventListener("touchend", () => {
-    touchHandled = false;
+    touchReleasedSnap = false;
+  }, { passive: true });
+
+  window.addEventListener("scroll", () => {
+    const releaseDistance = Math.max(220, window.innerHeight * 0.4);
+    const snapOffset = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--about-snap-offset")) || 34;
+    if (releasedPoint && Math.abs(releasedPoint.getBoundingClientRect().top - snapOffset) > releaseDistance) {
+      document.documentElement.classList.remove("about-snap-scroll--released");
+      releasedPoint = null;
+    }
   }, { passive: true });
 }
 
