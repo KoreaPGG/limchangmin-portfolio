@@ -41,14 +41,16 @@ function header() {
   const active = page === "home" ? "" : page;
   return `<header class="site-header${["home", "contact"].includes(page) ? " site-header--hero" : ""}${page === "contact" ? " site-header--contact" : ""}">
     <div class="header-left">
-      <a class="site-title" href="/" aria-label="LIM Changmin home">LIM Changmin</a>
       <nav class="primary-nav" aria-label="Main navigation">
         <a href="${pagePath("work")}"${active === "work" ? ' aria-current="page"' : ""} data-label="WORK"><span>WORK</span></a>
         <a href="${pagePath("about")}"${active === "about" ? ' aria-current="page"' : ""}${active === "press" ? ' class="nav-parent-active"' : ""} data-label="ABOUT"><span>ABOUT</span></a>
-        <a href="${pagePath("contact")}"${active === "contact" ? ' aria-current="page"' : ""} data-label="CONTACT"><span>CONTACT</span></a>
       </nav>
     </div>
+    <a class="site-title" href="/" aria-label="LIM CHANG-MIN home">LIM CHANG-MIN</a>
     <div class="header-right">
+      <nav class="secondary-nav" aria-label="Contact navigation">
+        <a href="${pagePath("contact")}"${active === "contact" ? ' aria-current="page"' : ""} data-label="CONTACT"><span>CONTACT</span></a>
+      </nav>
       <a class="instagram-link" href="${instagramUrl}" target="_blank" rel="noreferrer" aria-label="Instagram">${instagramIcon()}</a>
       <div class="language-switch" role="group" aria-label="Language">
         <button type="button" data-language="ko" lang="ko">KR</button><span aria-hidden="true">/</span><button type="button" data-language="en" lang="en">EN</button>
@@ -233,7 +235,7 @@ function renderContact() {
     <div class="contact-layout">
       <div class="contact-intro">
         <h1 class="contact-heading">CONTACT</h1>
-        <p class="contact-name" aria-label="LIM Changmin"><span>LIM</span><span>Changmin</span></p>
+        <p class="contact-name" aria-label="LIM CHANG-MIN"><span>LIM</span><span>CHANG-MIN</span></p>
       </div>
       <div class="contact-details">
         <p><span>INSTAGRAM</span><a href="${instagramUrl}" target="_blank" rel="noreferrer">@lim_changmin_official</a></p>

@@ -185,19 +185,22 @@ test("Work marks only videos and renders titles for both types of artwork", asyn
   assert.match(html, /class="video-lightbox-close"/);
 });
 
-test("Contact remains in the main navigation while About keeps saved names uppercase", async () => {
+test("The header centers the artist name and splits uppercase navigation across both sides", async () => {
   const html = await render("about", {
     name: "Lim Changmin",
     biography: ["Lim Chang Min and Lim's works."],
   });
   assert.match(html, /<h1>LIM Changmin<\/h1>/);
   assert.match(html, /LIM Chang Min and LIM&#39;s works/);
+  assert.match(html, /<nav class="primary-nav"[\s\S]*>[\s\S]*WORK[\s\S]*ABOUT[\s\S]*<\/nav>/);
+  assert.match(html, /<a class="site-title" href="\/" aria-label="LIM CHANG-MIN home">LIM CHANG-MIN<\/a>/);
+  assert.match(html, /<nav class="secondary-nav"[\s\S]*CONTACT[\s\S]*<\/nav>/);
   assert.equal((html.match(/href="\/contact\/"/g) || []).length, 1);
   assert.doesNotMatch(html.match(/<nav class="about-index"[\s\S]*?<\/nav>/)[0], /CONTACT/);
   const contact = await render("contact");
   assert.match(contact, /<h1 class="contact-heading">CONTACT<\/h1>/);
   assert.match(contact, /<video class="hero-video" autoplay muted loop playsinline preload="auto"/);
-  assert.match(contact, /<p class="contact-name" aria-label="LIM Changmin"><span>LIM<\/span><span>Changmin<\/span><\/p>/);
+  assert.match(contact, /<p class="contact-name" aria-label="LIM CHANG-MIN"><span>LIM<\/span><span>CHANG-MIN<\/span><\/p>/);
   assert.match(contact, /href="mailto:nyapril@naver\.com"/);
 });
 
@@ -259,9 +262,9 @@ test("Contact renders saved bilingual addresses and email from About content", a
 test("About defaults to Korean and respects an English preference", async () => {
   const korean = await render("about", null, [], null);
   const english = await render("about", null, [], "en");
-  assert.match(korean, /임창민은 대한민국의 미디어 아티스트/);
+  assert.match(korean, /임창민\(LIM Chang Min\)은 사진과 영상, 디지털 미디어를 기반으로/);
   assert.doesNotMatch(korean, /is a Korean media artist/);
-  assert.match(english, /LIM Chang Min is a Korean media artist/);
+  assert.match(english, /LIM Chang Min is a media artist and educator/);
 });
 
 test("About uses saved Korean text and does not present an unrelated default translation", async () => {
@@ -277,7 +280,7 @@ test("About displays Korean exhibitions, education, and current content only in 
   const korean = await render("about", null, [], "ko");
   const english = await render("about", null, [], "en");
   assert.match(korean, /주요 개인전/);
-  assert.match(korean, /박동준을 기리며 2026/);
+  assert.match(korean, /임창민전 \[Homage to 박동준 2026\]/);
   assert.match(korean, /미국 뉴욕시립대학교/);
   assert.match(korean, /<h2>현재 활동<\/h2>/);
   assert.match(korean, /영상애니메이션학과/);
@@ -286,6 +289,21 @@ test("About displays Korean exhibitions, education, and current content only in 
   assert.match(english, /Selected Solo Exhibitions/);
   assert.match(english, /Homage to Park Dong Jun 2026/);
   assert.match(english, /<h2>Current<\/h2>/);
+});
+
+test("About renders the supplied solo and group exhibition histories bilingually", async () => {
+  const window = { portfolioWorks: [] };
+  vm.runInContext(defaultsSource, vm.createContext({ window }));
+  const { about } = window.portfolioContentDefaults;
+  assert.equal(about.soloExhibitions.length, about.soloExhibitionsKo.length);
+  assert.equal(about.groupExhibitions.length, about.groupExhibitionsKo.length);
+  assert.ok(about.soloExhibitions.some(({ year }) => year === "2000"));
+  assert.ok(about.soloExhibitionsKo.some(({ title }) => title.includes("Unsinkable Desire")));
+  assert.ok(about.groupExhibitions.some(({ year }) => year === "2005"));
+  assert.ok(about.groupExhibitionsKo.some(({ title }) => title.includes("청계천을 거닐다")));
+  const english = await render("about", null, [], "en");
+  assert.match(english, /The Book of Anxiety, Gyeongnam Art Museum/);
+  assert.match(english, /A Walk Along Cheonggyecheon, Seoul Museum of Art/);
 });
 
 test("Custom About sections use saved translations or show a fallback notice", async () => {
